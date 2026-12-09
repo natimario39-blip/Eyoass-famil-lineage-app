@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="የቤተሰብ ሐረግ — ቤተሰባችን · ቅርሳችን">
+<title>የቤተሰብ ሐረግ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" id="favicon" href="data:,">
+<link rel="apple-touch-icon" id="touchicon" href="data:,">
+<style>
+:root{
+  --blue:#1d4ed8;--blue2:#2563eb;--blue3:#3b82f6;--blue-l:#dbe8ff;--sky:#eef4ff;
+  --green:#22a447;--green-d:#15803d;--green-l:#e3f5e1;--trunk:#7a4e2a;
+  --gold:#f5b301;--red:#e53935;--ink:#0f1f3d;--muted:#5b6b88;--line:#e3e9f5;
+  --card:#fff;--r:20px;--sh:0 6px 18px rgba(29,78,216,.10);--sh2:0 2px 8px rgba(15,31,61,.08);
+  --nav:70px;font-size:17px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Noto Sans Ethiopic","Nyala","Abyssinica SIL",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#dfe9fb;color:var(--ink);line-height:1.45;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.ic{width:22px;height:22px;flex:none}
+.app{max-width:560px;margin:0 auto;min-height:100vh;background:linear-gradient(180deg,#f4f8ff 0%,var(--sky) 100%);position:relative;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 14px);box-shadow:0 0 40px rgba(29,78,216,.12)}
+
+/* ---------- Splash ---------- */
+#splash{position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,#a9cdff 0%,#dcebff 45%,#f4f8ff 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .5s, visibility .5s;overflow:hidden}
+#splash.gone{opacity:0;visibility:hidden}
+#splash .lg{width:190px;height:180px;animation:pop .7s ease}
+#splash h1{margin:6px 0 0;font-size:2.2rem;color:var(--blue);font-weight:900}
+#splash .sub{color:#1e3a8a;font-weight:700}
+#splash .tag{margin-top:26px;font-size:1.35rem;font-weight:900;color:#1e3a8a;position:relative;z-index:2}
+#splash .wave{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px}
+#splash .load{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);width:200px;background:rgba(255,255,255,.85);border-radius:999px;padding:8px 14px;font-weight:700;color:var(--blue);z-index:3;box-shadow:var(--sh2)}
+#splash .load i{display:block;height:5px;border-radius:9px;background:linear-gradient(90deg,var(--blue2),var(--green));margin-top:6px;animation:grow 1.3s ease forwards;width:0}
+@keyframes grow{to{width:100%}}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- Top bars ---------- */
+.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 10px 12px;border-radius:0 0 22px 22px;box-shadow:0 6px 16px rgba(29,78,216,.25)}
+.bar h1{flex:1;margin:0;font-size:1.2rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb{width:44px;height:44px;border-radius:14px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;flex:none}
+.hb-sp{width:44px;flex:none}
+.homehead{background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 60%,var(--blue3) 100%);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 18px;border-radius:0 0 28px 28px;box-shadow:0 8px 20px rgba(29,78,216,.25)}
+.hrow{display:flex;align-items:center;gap:12px}
+.hrow .who{flex:1;min-width:0}
+.hello{font-size:1.2rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.role{font-size:.85rem;opacity:.9}
+.bell{position:relative;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}
+.bell b{position:absolute;top:4px;right:4px;background:var(--red);color:#fff;font-size:.7rem;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.minilang{appearance:none;-webkit-appearance:none;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:8px 10px;font-weight:700;min-height:44px}
+.minilang option{color:var(--ink)}
+.quote{margin-top:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:14px 16px;text-align:center;font-weight:700;font-size:1.02rem}
+
+/* ---------- Layout ---------- */
+.pad{padding:14px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:16px 14px 6px}
+.tile{background:var(--card);border:0;border-radius:var(--r);padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:var(--sh);font-weight:800;color:var(--ink);min-height:116px;justify-content:center;text-align:center}
+.tile svg{width:50px;height:50px}
+.tile:active{transform:scale(.97)}
+.sect{padding:10px 14px}
+.secthead{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 10px}
+.secthead h3{margin:0;font-size:1.08rem}
+.linkbtn{border:0;background:none;color:var(--blue2);font-weight:700;padding:6px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:1.05rem}
+.muted{color:var(--muted)}
+.sm{font-size:.85rem}
+.empty{text-align:center;color:var(--muted);padding:26px 12px;background:#fff;border-radius:var(--r);border:2px dashed var(--line)}
+.uprow{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:var(--sh2);border:0;width:100%;text-align:start}
+.uprow .ui{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:1.5rem;flex:none;background:var(--blue-l)}
+.uprow .ut{flex:1;min-width:0}
+.uprow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uprow small{color:var(--muted)}
+.chev{color:var(--muted);font-size:1.4rem}
+
+/* ---------- Nav ---------- */
+nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:40;background:#fff;display:flex;padding-bottom:env(safe-area-inset-bottom);border-radius:22px 22px 0 0;box-shadow:0 -6px 20px rgba(15,31,61,.10)}
+nav.tabs button{flex:1;border:0;background:none;min-height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.78rem;font-weight:700;color:#7a879f}
+nav.tabs button .ic{width:26px;height:26px}
+nav.tabs button.on{color:var(--blue2)}
+nav.tabs button.on .ic{filter:drop-shadow(0 2px 4px rgba(37,99,235,.35))}
+
+/* ---------- Avatars ---------- */
+.av{position:relative;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;color:#fff;font-weight:800;border:3px solid #fff;box-shadow:0 3px 10px rgba(15,31,61,.18)}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.av.dec img{filter:grayscale(.5)}
+.av.emb svg{width:100%;height:100%}
+.badge{display:inline-block;background:var(--blue-l);color:var(--blue);border-radius:999px;padding:2px 10px;font-size:.76rem;font-weight:800;white-space:nowrap}
+.badge.g{background:var(--green-l);color:var(--green-d)}
+.rip{display:inline-block;background:#eceff4;color:#374151;border-radius:999px;padding:2px 10px;font-size:.76rem;font-weight:700}
+.call{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--green);color:#fff;text-decoration:none;border-radius:999px;padding:10px 16px;font-weight:800;min-height:46px;box-shadow:0 4px 10px rgba(34,164,71,.3)}
+.call.round{width:46px;height:46px;padding:0;flex:none}
+.call.big{width:100%;min-height:56px;font-size:1.05rem;margin:12px 0 4px}
+
+/* ---------- Tree screen ---------- */
+.seg{display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:var(--sh2);margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;border-radius:999px;padding:10px;font-weight:800;color:var(--muted);min-height:44px}
+.seg button.on{background:var(--blue2);color:#fff;box-shadow:0 3px 8px rgba(37,99,235,.35)}
+.crumbs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.crumbs::-webkit-scrollbar{display:none}
+.crumb{flex:none;border:0;background:#fff;border-radius:999px;padding:7px 12px;font-weight:700;font-size:.85rem;color:var(--blue);box-shadow:var(--sh2);display:flex;align-items:center;gap:4px}
+.crumb.on{background:var(--blue2);color:#fff}
+.crumbsep{flex:none;align-self:center;color:#9aa8c2}
+.tcanvas{position:relative;border-radius:26px;padding:16px 6px 18px;overflow:hidden;min-height:420px;
+  background:radial-gradient(120% 70% at 50% 0%,#ffffff 0%,#effae8 45%,#d7efc6 100%);box-shadow:var(--sh);border:1px solid #d4ebc4}
+.tcanvas::before{content:"";position:absolute;inset:auto -10% -40px -10%;height:90px;background:radial-gradient(ellipse at 50% 100%,#a9d98f 0%,transparent 70%);opacity:.6}
+#branches{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.tcanvas .layer{position:relative;z-index:1}
+.upbtn{display:flex;margin:0 auto 10px;border:0;background:rgba(255,255,255,.92);color:var(--blue);font-weight:800;border-radius:999px;padding:8px 16px;box-shadow:var(--sh2);align-items:center;gap:6px;font-size:.9rem}
+.focusrow{display:flex;justify-content:center;align-items:flex-start;gap:22px}
+.node{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;position:relative;min-width:0}
+.node .label{background:#fff;border-radius:12px;padding:5px 10px;text-align:center;box-shadow:0 3px 10px rgba(15,31,61,.12);margin-top:-12px;font-weight:800;font-size:.86rem;line-height:1.2;max-width:118px;position:relative;z-index:2;word-break:break-word}
+.node .label small{display:block;font-weight:600;color:var(--muted);font-size:.7rem;margin-top:1px}
+.node.focus .av{border-width:4px;box-shadow:0 0 0 5px rgba(34,164,71,.25),0 6px 16px rgba(15,31,61,.25)}
+.node.focus .label{font-size:.98rem;max-width:150px;padding:6px 14px}
+.node.spouse{opacity:.97}
+.focusrow{flex-wrap:wrap;row-gap:10px;gap:14px}
+.momchips{flex-wrap:wrap;overflow:visible;padding-bottom:10px}
+.momchips .chip{min-height:36px;padding:6px 12px;font-size:.8rem;display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.sprow{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+.sprow input{flex:1;min-width:0}.sprow select{width:auto!important;flex:none}
+.story{white-space:pre-wrap;line-height:1.7;color:#33415c}
+.kgroup{margin:10px 0 4px;font-weight:800;font-size:.86rem;display:flex;align-items:center;gap:6px;color:var(--muted)}
+.avw{position:relative;display:inline-block}
+.node .cnt{position:absolute;top:-4px;right:-8px;background:var(--green);color:#fff;font-size:.72rem;font-weight:800;border-radius:999px;padding:2px 7px;border:2px solid #fff;z-index:3}
+.node:active .av{transform:scale(.95)}
+.krow{display:flex;justify-content:center;align-items:flex-start;margin-top:26px}
+.focusrow + .krow{margin-top:96px}
+.krow .node{flex:0 0 var(--w);max-width:var(--w);padding:0 3px}
+.krow .node .label{max-width:100%}
+.nokids{margin-top:30px;text-align:center;color:var(--muted);font-weight:600}
+.hint{text-align:center;color:#4b6b3c;font-size:.8rem;margin:18px 10px 0;position:relative;z-index:1}
+/* overview */
+.otree,.otree ul{list-style:none;margin:0;padding:0}
+.otree ul{margin-left:16px;padding-left:16px}
+.otree li{position:relative;padding-top:8px}
+.otree ul>li::before{content:"";position:absolute;left:-16px;top:0;bottom:0;border-left:3px solid #8cc56f}
+.otree ul>li:last-child::before{bottom:auto;height:36px}
+.otree ul>li::after{content:"";position:absolute;left:-16px;top:34px;width:14px;border-top:3px solid #8cc56f}
+.orow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:8px 10px;box-shadow:var(--sh2);min-width:220px}
+.orow .on{flex:1;min-width:0;border:0;background:none;text-align:start;padding:0}
+.orow .on b{display:block;line-height:1.2}
+.orow .on small{color:var(--muted)}
+.otog{border:0;background:var(--green-l);color:var(--green-d);border-radius:999px;font-weight:800;min-width:48px;min-height:38px}
+.owrap{overflow-x:auto;padding-bottom:8px}
+
+/* ---------- Members ---------- */
+.search{position:relative;margin-bottom:12px}
+.search .ic{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--blue2)}
+.search input{width:100%;border:0;border-radius:16px;background:#fff;padding:14px 16px 14px 48px;min-height:54px;box-shadow:var(--sh2);outline:none;font-size:1rem}
+.search input:focus{box-shadow:0 0 0 3px rgba(37,99,235,.25)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 2px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;background:#fff;color:var(--muted);border-radius:999px;padding:8px 14px;font-weight:700;min-height:42px;box-shadow:var(--sh2);white-space:nowrap}
+.chip.on{background:var(--blue2);color:#fff}
+.mrow{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:10px 12px;margin-bottom:10px;box-shadow:var(--sh2);cursor:pointer}
+.mrow .mi{flex:1;min-width:0}
+.mrow b{display:block;line-height:1.25}
+.mrow small{color:var(--muted)}
+
+/* ---------- Profile ---------- */
+.phead{text-align:center;padding:6px 6px 0}
+.phead .av{margin:0 auto}
+.pname{margin:10px 0 2px;font-size:1.4rem;line-height:1.25}
+.palt{color:var(--muted)}
+.pbadges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.facts{margin-top:10px}
+.fact{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.fact:last-child{border-bottom:0}
+.fact .ic{color:var(--blue2)}
+.fact span{color:var(--muted);font-size:.85rem;min-width:84px}
+.fact b{flex:1;text-align:end}
+.lineage{position:relative;padding-left:4px}
+.lstep{display:flex;align-items:center;gap:12px;position:relative;padding:6px 0;border:0;background:none;width:100%;text-align:start}
+.lstep:not(:last-child)::after{content:"";position:absolute;left:21px;top:44px;bottom:-6px;border-left:3px solid #8cc56f}
+.lstep .av{z-index:1}
+.lstep b{display:block;line-height:1.2}
+.lstep small{color:var(--muted)}
+.lstep.me .lbox{background:var(--blue-l);border-radius:12px;padding:4px 10px}
+.kidchips{display:flex;flex-wrap:wrap;gap:8px}
+.kchip{display:flex;align-items:center;gap:8px;border:0;background:var(--sky);border-radius:999px;padding:4px 14px 4px 4px;font-weight:700;min-height:46px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.btnrow .btn{flex:1}
+.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:800;min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:.96rem}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;box-shadow:0 4px 12px rgba(29,78,216,.3)}
+.btn.green{background:var(--green);color:#fff}
+.btn.light{background:var(--blue-l);color:var(--blue)}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue-l)}
+.btn.danger{background:#fde8e8;color:#b91c1c}
+.btn.dark{background:#374151;color:#fff}
+.btn.block{width:100%}
+.btn.sm{min-height:42px;padding:8px 12px;font-size:.88rem}
+
+/* ---------- Relationship ---------- */
+.field{margin-bottom:12px}
+.field label{display:block;font-weight:700;font-size:.88rem;margin-bottom:6px;color:#1e3a8a}
+.field .hint2{font-weight:500;color:var(--muted);font-size:.78rem}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;min-height:52px;outline:none;font-size:1rem}
+.field textarea{min-height:110px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swap{display:flex;justify-content:center;margin:-4px 0 8px}
+.swap button{border:0;background:var(--blue-l);color:var(--blue);width:44px;height:44px;border-radius:50%;font-size:1.2rem;font-weight:900}
+.reltext{background:linear-gradient(135deg,#ecfdf3,#e0f2fe);border-radius:18px;padding:14px 16px;font-weight:700;font-size:1.02rem;border:1px solid #c7ecd5;margin-bottom:14px}
+.relviz{display:flex;flex-direction:column;align-items:center}
+.lca{display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:18px;padding:10px 16px;box-shadow:var(--sh);border:2px solid var(--gold);position:relative;cursor:pointer}
+.lca small{color:#a16207;font-weight:800;font-size:.74rem}
+.lca b{margin-top:4px}
+.vline{width:3px;height:22px;background:#8cc56f;margin:0 auto}
+.relcols{display:grid;width:100%;gap:10px;position:relative}
+.relcols.two{grid-template-columns:1fr 1fr}
+.relcols.two::before{content:"";position:absolute;top:0;left:25%;right:25%;border-top:3px solid #8cc56f}
+.rcol{display:flex;flex-direction:column;align-items:center}
+.ritem{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:6px 10px 6px 6px;box-shadow:var(--sh2);width:100%;max-width:220px;border:0;text-align:start}
+.ritem b{font-size:.88rem;line-height:1.2;display:block}
+.ritem small{font-size:.72rem;color:var(--muted)}
+.ritem.endA{background:var(--blue2);color:#fff}.ritem.endA small{color:#dbe8ff}
+.ritem.endB{background:var(--green);color:#fff}.ritem.endB small{color:#e3f5e1}
+
+/* ---------- Calendar ---------- */
+.calnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
+.calnav h2{margin:0;font-size:1.25rem;text-align:center}
+.calnav button{width:44px;height:44px;border-radius:14px;border:0;background:#fff;box-shadow:var(--sh2);font-size:1.4rem;color:var(--blue)}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.calgrid .wd{font-size:.72rem;font-weight:800;color:var(--muted);padding:4px 0}
+.cday{border:0;background:#fff;border-radius:12px;min-height:50px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;box-shadow:0 1px 3px rgba(15,31,61,.05)}
+.cday b{font-size:.98rem}
+.cday small{font-size:.62rem;color:#97a3ba}
+.cday.today{background:var(--blue-l)}
+.cday.sel{background:var(--blue2);color:#fff}
+.cday.sel small{color:#dbe8ff}
+.cday .dots{display:flex;gap:2px;position:absolute;bottom:3px}
+.cday .dots i{width:6px;height:6px;border-radius:50%;background:var(--red)}
+.cday .dots i.b{background:#ec4899}
+.cday.blank{background:none;box-shadow:none}
+
+/* ---------- Announcements ---------- */
+.ann{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:12px;border-left:6px solid var(--gold)}
+.ann.mourn{border-left-color:#374151;background:linear-gradient(180deg,#f7f8fa,#fff)}
+.ann.general{border-left-color:var(--blue2)}
+.ahead{display:flex;align-items:center;gap:10px}
+.aicon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:1.5rem;flex:none;background:#fff6db}
+.ann.mourn .aicon{background:#eceff4}
+.ann.general .aicon{background:var(--blue-l)}
+.ahead .who{flex:1;min-width:0}
+.ahead .who b{display:block}
+.ahead .who small{color:var(--muted)}
+.atype{font-size:.74rem;font-weight:800;color:var(--blue);background:var(--blue-l);border-radius:999px;padding:2px 8px}
+.ann h4{margin:10px 0 4px;font-size:1.08rem}
+.amsg{white-space:pre-wrap;color:#33415c}
+.amsg.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ameta{font-size:.86rem;color:var(--muted);margin-top:8px;display:grid;gap:2px}
+.aact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.sent{color:var(--green-d);font-weight:800;background:var(--green-l);border-radius:12px;padding:9px 12px}
+.prog{flex:1;min-width:200px}
+.prog .barx{height:10px;background:var(--line);border-radius:999px;overflow:hidden}
+.prog .barx i{display:block;height:100%;background:linear-gradient(90deg,var(--blue2),var(--green));transition:width .12s linear}
+.prog small{color:var(--muted);font-weight:700}
+.fab{position:fixed;right:max(18px,calc(50% - 262px));bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 16px);width:60px;height:60px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;font-size:2rem;box-shadow:0 8px 20px rgba(29,78,216,.4);z-index:35;display:grid;place-items:center}
+
+/* ---------- More / settings ---------- */
+.setrow{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:start}
+.setrow:last-child{border-bottom:0}
+.setrow .lc{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:900;flex:none}
+.setrow .st{flex:1}
+.setrow .st b{display:block}
+.setrow .st small{color:var(--muted)}
+.radio{width:24px;height:24px;border-radius:50%;border:2.5px solid #b8c4da;flex:none;position:relative}
+.radio.on{border-color:var(--blue2)}
+.radio.on::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--blue2)}
+
+/* ---------- Admin ---------- */
+.login{text-align:center}
+.login .lg{width:120px;height:110px}
+.login h2{margin:4px 0;color:var(--ink)}
+.inpic{position:relative}
+.inpic .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--blue2)}
+.inpic input{padding-left:46px!important}
+.err{color:#b91c1c;font-weight:700;min-height:1.2em;margin:4px 0 8px;text-align:start}
+.demo{margin-top:14px;background:#fff8e1;border:1.5px dashed var(--gold);border-radius:14px;padding:10px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;direction:ltr}
+.atiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.atile{border:0;border-radius:18px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:.9rem;min-height:100px;justify-content:center;text-align:center}
+.atile .ic{width:32px;height:32px}
+.t1{background:#fff2dc;color:#b45309}.t2{background:#dbe8ff;color:var(--blue)}.t3{background:#e0f2fe;color:#0369a1}.t4{background:#e3f5e1;color:var(--green-d)}.t5{background:#f3e8ff;color:#7c3aed}.t6{background:#fde8e8;color:#b91c1c}
+.arow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.arow:last-child{border-bottom:0}
+.arow .ai{flex:1;min-width:0}
+.arow small{color:var(--muted)}
+.iconbtn{width:42px;height:42px;border-radius:12px;border:0;background:var(--blue-l);color:var(--blue);display:grid;place-items:center;flex:none}
+.iconbtn.del{background:#fde8e8;color:#b91c1c}
+
+/* ---------- Sheet ---------- */
+.sheetbg{position:fixed;inset:0;z-index:60;background:rgba(15,31,61,.45);display:none;align-items:flex-end;justify-content:center}
+.sheetbg.open{display:flex}
+.sheet{background:#f7faff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:0 16px calc(22px + env(safe-area-inset-bottom));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+.shead{position:sticky;top:0;background:#f7faff;display:flex;align-items:center;gap:10px;padding:14px 0 10px;z-index:2}
+.shead h2{flex:1;margin:0;font-size:1.15rem;color:var(--blue)}
+.x{width:42px;height:42px;border-radius:50%;border:0;background:var(--blue-l);color:var(--blue);font-size:1.5rem;line-height:1}
+.check{display:flex;align-items:center;gap:10px;font-weight:700;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.check input{width:22px;height:22px;accent-color:var(--blue2)}
+.photoedit{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.pbtns{display:flex;flex-direction:column;gap:8px}
+.formbtns{display:flex;gap:10px;margin-top:6px}
+.formbtns .btn{flex:1}
+
+/* ---------- Chat ---------- */
+.chatban{display:flex;align-items:center;gap:12px;width:calc(100% - 28px);margin:12px 14px 0;border:0;border-radius:20px;padding:14px;background:linear-gradient(135deg,#22a447,#15803d);color:#fff;text-align:start;box-shadow:0 8px 18px rgba(21,128,61,.3)}
+.chatban .ci{width:50px;height:50px;border-radius:16px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:1.6rem;flex:none}
+.chatban .ct{flex:1;min-width:0}.chatban b{display:block;font-size:1.05rem}.chatban small{opacity:.92}
+.ubadge{background:var(--red);color:#fff;border-radius:999px;min-width:24px;height:24px;padding:0 7px;display:inline-grid;place-items:center;font-size:.78rem;font-weight:800}
+nav.tabs button{position:relative}
+nav.tabs .nb{position:absolute;top:7px;left:calc(50% + 5px);background:var(--red);color:#fff;font-size:.66rem;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.modebar{font-size:.8rem;border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.modebar.local{background:#fff8e1;color:#92400e}.modebar.live{background:var(--green-l);color:var(--green-d);font-weight:700}
+.croom{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:var(--sh2);border:0;width:100%;text-align:start}
+.croom .cr{flex:1;min-width:0}.croom b{display:block}
+.croom small{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.croom .cm{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:.74rem;color:var(--muted);flex:none}
+.gav{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#15803d);display:grid;place-items:center;font-size:1.5rem;border:3px solid #fff;box-shadow:0 3px 10px rgba(15,31,61,.18);flex:none}
+.msgs{padding:10px 10px 110px}
+.dsep{text-align:center;margin:12px 0}.dsep span{background:#dde7f8;color:#41506e;font-size:.74rem;font-weight:700;border-radius:999px;padding:3px 12px}
+.msg{display:flex;align-items:flex-end;gap:6px;margin:5px 0}
+.msg.me{justify-content:flex-end}
+.bub{max-width:78%;background:#fff;border-radius:18px 18px 18px 6px;padding:8px 12px 5px;box-shadow:0 1px 3px rgba(15,31,61,.1);word-wrap:break-word;-webkit-user-select:none;user-select:none}
+.msg.me .bub{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border-radius:18px 18px 6px 18px}
+.bub .from{display:block;font-size:.76rem;color:var(--green-d);margin-bottom:2px}
+.bub .txt{white-space:pre-wrap}
+.bub .time{display:block;text-align:end;font-size:.66rem;opacity:.7;margin-top:2px}
+.mimg{display:block;max-width:230px;width:100%;border-radius:12px;margin:2px 0;cursor:pointer}
+.voice{display:flex;align-items:center;gap:8px;min-width:190px}
+.vplay{width:40px;height:40px;border-radius:50%;border:0;background:var(--blue-l);color:var(--blue);font-weight:900;flex:none}
+.msg.me .vplay{background:rgba(255,255,255,.25);color:#fff}
+.vbar{flex:1;height:4px;border-radius:4px;background:rgba(100,116,139,.3);overflow:hidden}.vbar i{display:block;height:100%;width:0;background:currentColor}
+.vdur{font-size:.75rem}
+.composer{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:#fff;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(15,31,61,.12);z-index:40;border-radius:20px 20px 0 0}
+.crow{display:flex;align-items:flex-end;gap:6px}
+.recrow{display:flex;align-items:center;gap:8px}
+.cbtn{width:46px;height:46px;border-radius:50%;border:0;background:var(--blue-l);color:var(--blue);display:grid;place-items:center;flex:none;cursor:pointer}
+.cbtn.send{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff}
+#c_text{flex:1;border:1.5px solid var(--line);border-radius:22px;padding:11px 14px;resize:none;max-height:120px;min-height:46px;outline:none;font-size:1rem;line-height:1.3;background:#f7faff}
+.recdot{width:12px;height:12px;border-radius:50%;background:var(--red);animation:blink 1s infinite;flex:none}
+@keyframes blink{50%{opacity:.2}}
+.rtxt{flex:1;font-weight:700;color:var(--red)}
+body.inroom nav.tabs{display:none}
+.hb{text-decoration:none}
+
+body.gate nav.tabs{display:none}
+.gatebox{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:6px}
+.gatebox .lg{width:150px;height:140px}
+.gatebox h2{margin:4px 0;color:var(--blue)}
+.gform{width:100%;max-width:360px;margin-top:10px}
+.codebig{font-size:2rem;font-weight:900;letter-spacing:3px;color:var(--blue);direction:ltr}
+.vwrap{position:relative}
+.vwrap input,.vwrap textarea{padding-right:54px!important}
+.micbtn{position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:50%;border:0;background:var(--blue-l);font-size:1.1rem;cursor:pointer}
+.micbtn.on{background:var(--red);animation:blink 1s infinite}
+details.more{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:2px 12px;margin-bottom:12px}
+details.more summary{font-weight:800;color:var(--blue);padding:12px 0;cursor:pointer;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+.yrow{display:flex;gap:8px}.yrow input{flex:1;min-width:0}.calsel{width:auto!important;flex:none}
+.bkrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.bkrow input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px;min-height:46px;font-size:1rem}
+.gbtn{width:46px;height:46px;border-radius:12px;border:0;background:#dbe8ff;color:#1d4ed8;font-size:1.25rem;font-weight:900;flex:none}
+.gbtn.f{background:#fce7f3;color:#be185d}
+.reqcard{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fbfdff}
+.diff{font-size:.84rem;color:var(--muted);margin:3px 0 0 8px}.diff b{color:var(--ink)}
+.overlay{position:fixed;inset:0;z-index:80;background:rgba(15,31,61,.6);display:flex;align-items:flex-end;justify-content:center}
+.pickbox{background:#f7faff;width:100%;max-width:560px;height:88vh;border-radius:24px 24px 0 0;padding:0 14px 14px;display:flex;flex-direction:column}
+#pk_list{flex:1;overflow:auto;padding-bottom:20px}
+.pkrow{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#fff;border-radius:14px;padding:8px 10px;margin-bottom:6px;text-align:start;box-shadow:var(--sh2);min-height:52px;font-weight:600}
+.pkrow.on{background:var(--blue-l)}
+select.pkhidden{display:none}
+.pickbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;min-height:52px;text-align:start;font-size:1rem}
+.pickbtn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cropbox{background:#fff;width:100%;max-width:440px;border-radius:24px 24px 0 0;padding:16px;text-align:center}
+.cropbox h3{margin:0 0 10px;color:var(--blue)}
+.cropwrap{position:relative;width:100%;max-width:320px;margin:0 auto;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#eee}
+#cropcv{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.cropmask{position:absolute;inset:0;pointer-events:none;border-radius:16px;background:radial-gradient(circle closest-side,transparent 99%,rgba(15,31,61,.55) 100%);}
+.cropmask::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+#cropzoom{width:100%;margin:14px 0 4px;accent-color:var(--blue2)}
+/* ---------- Toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 20px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;z-index:90;opacity:0;pointer-events:none;transition:all .25s;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.fade{animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:360px){:root{font-size:16px}.node .label{max-width:96px}}
+</style>
+</head>
+<body>
+<div id="splash"></div>
+<div class="app"><div id="view"></div></div>
+<nav class="tabs" id="nav"></nav>
+<div class="sheetbg" id="sheetbg"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   FIREBASE — paste your project's settings here to make the
+   family data AND the chat live across all phones.
+   Example: const FIREBASE_CONFIG = {apiKey:"...",authDomain:"...",projectId:"...",storageBucket:"...",messagingSenderId:"...",appId:"..."};
+   Leave as null to run on this phone only.
+   ========================================================= */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDM8YDKmXyocvtnKHHp-GTIRmlGy2ZJjrw",
+  authDomain: "family-lineage-a2828.firebaseapp.com",
+  projectId: "family-lineage-a2828",
+  storageBucket: "family-lineage-a2828.firebasestorage.app",
+  messagingSenderId: "896585170533",
+  appId: "1:896585170533:web:36167a63e6e8d222af108c",
+  measurementId: "G-91HQQMK8Q6"
+};
+const FB_MODE=!!FIREBASE_CONFIG;
+const APP_LINK=/^https?:$/.test(location.protocol)?(location.origin+location.pathname.replace(/[^/]*$/,'')):'https://natimario39-blip.github.io/Eyoass-famil-lineage-app/';
+const fb={uid:null,user:null,config:null,status:FB_MODE?'loading':'ok',invites:[],users:[],requests:[],proposals:[],unsubs:[],reqUnsubs:[]};
+
+/* =========================================================
+   1. TRANSLATIONS  (Amharic is the default)
+   ========================================================= */
+const I18N = {
+am:{appTitle:'የቤተሰብ ሐረግ',subtitle:'ቤተሰባችን · ቅርሳችን',tagline:'አንድ ቤተሰብ፣ አንድ ሥር!',loading:'በመጫን ላይ…',hello:'ሰላም',guest:'የቤተሰብ አባል',roleAdmin:'አስተዳዳሪ',
+quote:'“በአንድነት እንበረታለን፤ አንድ ቤተሰብ ነን።”',navHome:'ቤት',navTree:'ሐረግ',navMembers:'አባላት',navMore:'ተጨማሪ',
+tileTree:'የቤተሰብ ሐረግ',tileRel:'ዝምድና ፈልግ',tileCal:'ቀን መቁጠሪያ',tileAnn:'ማስታወቂያዎች',tileMem:'መታሰቢያና ለቅሶ',tileContacts:'የስልክ ማውጫ',
+upcoming:'መጪ ዝግጅቶች',seeAll:'ሁሉንም እይ',noUpcoming:'መጪ ዝግጅት የለም።',birthdayOf:'የ{n} ልደት',today:'ዛሬ',
+treeTitle:'የቤተሰብ ሐረግ',viewBranch:'ቅርንጫፍ',viewAll:'ሙሉ ሐረግ',upTo:'ወደ {n}',tapHint:'ወደ ሐረጋቸው ለመውረድ ልጆቹን ይንኩ፤ ዝርዝር መረጃ ለማየት ዋናውን ሰው ይንኩ።',
+childrenN:'{n} ልጆች',noChildren:'የተመዘገበ ልጅ የለም።',genN:'{n}ኛ ትውልድ',founder:'መሥራች አባት',fromFounder:'ከ{f} በ{n}ኛ ትውልድ',son:'ወንድ ልጅ',daughter:'ሴት ልጅ',spouse:'የትዳር አጋር',
+profile:'የአባል መረጃ',lineageUp:'ሐረግ፦ ከ{f} እስከ {n}',children:'ልጆች',parent:'ወላጅ',born:'የተወለዱበት',died:'ያረፉበት',location:'ቦታ',phone:'ስልክ',call:'ይደውሉ',
+deceased:'ያረፉ · ነፍስ ይማር',birthday:'የልደት ቀን',showInTree:'በዛፉ ላይ አሳይ',findRel:'ዝምድና ፈልግ',
+relTitle:'ዝምድና ፈልግ',relIntro:'እንዴት እንደሚዛመዱ ለማየት ሁለት ሰዎችን ይምረጡ።',personA:'የመጀመሪያው ሰው',personB:'ሁለተኛው ሰው',choose:'— ይምረጡ —',
+commonAnc:'የጋራ ቅድመ አያት',noCommon:'የጋራ ቅድመ አያት አልተገኘም።',samePerson:'እባክዎ ሁለት የተለያዩ ሰዎችን ይምረጡ።',relPick:'ሁለቱን ሰዎች ሲመርጡ ሐረጋቸው እዚህ ይታያል።',
+calTitle:'ቀን መቁጠሪያ',ethiopian:'ኢትዮጵያዊ',gregorian:'ግሪጎሪያን',nothingDay:'በዚህ ቀን ምንም የለም።',ec:'ዓ.ም.',
+postTitle:'ማስታወቂያ ይለጥፉ',evType:'የዝግጅት ዓይነት',evTitle:'ርዕስ',evDate:'ቀን',evTime:'ሰዓት',evLoc:'ቦታ',evBy:'ስምዎ',evPhone:'ስልክ ቁጥር (አማራጭ)',evMsg:'የመልእክቱ ዝርዝር',
+evPost:'ማስታወቂያ ለጥፍ',all:'ሁሉም',ev_general:'ስብሰባ / አጠቃላይ',ev_wedding:'ሰርግ',ev_baptism:'ክርስትና',ev_mourning:'ለቅሶ',ev_memorial:'ተስካር',
+noEvents:'እስካሁን ማስታወቂያ የለም።',postedBy:'የለጠፈው',notify:'ለመላው ቤተሰብ አሳውቅ',notifying:'በመላክ ላይ… {n}',notified:'ለ{n} የቤተሰብ አባላት ተልኳል',
+smsApp:'በአጭር መልእክት',posted:'ማስታወቂያዎ ተለጥፏል።',fillReq:'እባክዎ አስፈላጊ መስኮችን (*) ይሙሉ።',confirmDelEv:'ይህ ማስታወቂያ ይሰረዝ?',readMore:'ተጨማሪ አንብብ',showLess:'አሳንስ',
+searchPh:'በስም ወይም በቦታ ይፈልጉ…',living:'በሕይወት ያሉ',deceasedF:'ያረፉ',noResults:'ምንም አልተገኘም።',members:'አባላት',
+language:'ቋንቋ',selectLang:'የሚመርጡትን ቋንቋ ይምረጡ',adminPanel:'የአስተዳዳሪ ክፍል',install:'መተግበሪያውን ጫን',about:'ስለ መተግበሪያው',
+aboutText:'መረጃው በዚህ ስልክ ላይ ይቀመጣል። ሁሉም የቤተሰብ ስልኮች አንድ ዓይነት መረጃ እንዲያዩ በፋይሉ መጨረሻ ያሉትን የማዋቀሪያ ማስታወሻዎች ይመልከቱ።',
+loginTitle:'የአስተዳዳሪ መግቢያ',loginHint:'የተፈቀደላቸው አስተዳዳሪዎች ብቻ (እስከ 4) አባላትን መጨመር፣ ማስተካከልና መሰረዝ ይችላሉ።',user:'የተጠቃሚ ስም',pass:'የይለፍ ቃል',
+login:'ግባ',logout:'ውጣ',demo:'የሙከራ መግቢያ',badLogin:'የተሳሳተ ስም ወይም የይለፍ ቃል።',welcome:'እንኳን ደህና መጡ፣ {n}',
+addMember:'አባል ጨምር',editMember:'አባል አስተካክል',addChild:'ልጅ ጨምር',edit:'አስተካክል',delete:'ሰርዝ',sendAnn:'ማስታወቂያ ላክ',viewMembers:'አባላትን እይ',
+export:'ምትኬ አውጣ',import:'ምትኬ አስገባ',reset:'ናሙናውን መልስ',admins:'አስተዳዳሪዎች',addAdmin:'አስተዳዳሪ ጨምር',maxAdmins:'ከፍተኛው የአስተዳዳሪ ቁጥር (4) ደርሷል።',
+displayName:'የሚታይ ስም',changePass:'የይለፍ ቃሌን ቀይር',newPass:'አዲስ የይለፍ ቃል',save:'አስቀምጥ',cancel:'ይቅር',saved:'ተቀምጧል።',deleted:'ተሰርዟል።',
+hasChildren:'ይህ አባል ልጆች አሉት። መጀመሪያ ልጆቹን ያስወግዱ ወይም ያዛውሩ።',confirmDel:'ይህ አባል እስከመጨረሻው ይሰረዝ?',nameReq:'እባክዎ ስም ያስገቡ።',
+cycleErr:'አንድ ሰው የራሱን ዘር ወላጅ አድርጎ መምረጥ አይችልም።',recent:'የቅርብ ጊዜ እንቅስቃሴዎች',logAdd:'አዲስ አባል፦ {n}',logEdit:'ተስተካከለ፦ {n}',logDel:'ተሰረዘ፦ {n}',
+logAnn:'ማስታወቂያ፦ {n}',noActivity:'እስካሁን እንቅስቃሴ የለም።',fName:'ስም',fNameEn:'ስም በእንግሊዝኛ ፊደል (አማራጭ)',
+nameHint:'የራሳቸውን ስም ብቻ ያስገቡ፤ የአባትና የአያት ስም ከሐረጉ በራሱ ይጨመራል።',fParent:'ወላጅ (አባት ወይም እናት)',noneFounder:'— የለም (መሥራች) —',
+gender:'ጾታ',male:'ወንድ',female:'ሴት',isDeceased:'ያረፉ ናቸው',bornYear:'የትውልድ ዓመት',bdate:'የልደት ቀን (አማራጭ)',diedYear:'ያረፉበት ዓመት',fLoc:'ቦታ',
+fLocEn:'ቦታ በእንግሊዝኛ (አማራጭ)',fSpouse:'የትዳር አጋር ስም',photoUrl:'የፎቶ አድራሻ',upload:'ፎቶ ስቀል',removePhoto:'ፎቶ አስወግድ',adminOnly:'ለአስተዳዳሪዎች ብቻ።',
+viewOnly:'የማየት ብቻ — ማስተካከል የሚችሉት አስተዳዳሪዎች ብቻ ናቸው።',importOk:'ምትኬው ገብቷል።',importBad:'ይህ ፋይል ትክክለኛ ምትኬ አይደለም።',
+userExists:'ይህ የተጠቃሚ ስም አስቀድሞ አለ።',passShort:'የይለፍ ቃል ቢያንስ 6 ፊደላት መሆን አለበት።',storageErr:'በዚህ መሣሪያ ላይ ማስቀመጥ አልተቻለም።',
+confirmReset:'ሁሉም መረጃ በናሙና ቤተሰብ ይተካ?',confirmRmAdmin:'ይህ አስተዳዳሪ ይወገድ?',remove:'አስወግድ',fillAll:'እባክዎ ሁሉንም መስኮች ይሙሉ።',
+photoErr:'ፎቶውን ማንበብ አልተቻለም።',close:'ዝጋ',generationsN:'{n} ትውልዶች'},
+
+en:{appTitle:'Family Tree',subtitle:'Our Family · Our Heritage',tagline:'One family, one root!',loading:'Loading…',hello:'Hello',guest:'Family member',roleAdmin:'Admin',
+quote:'“Together we are stronger as one family.”',navHome:'Home',navTree:'Tree',navMembers:'Members',navMore:'More',
+tileTree:'Family Tree',tileRel:'Find Relationship',tileCal:'Calendar',tileAnn:'Announcements',tileMem:'Memorial & Mourning',tileContacts:'Contact List',
+upcoming:'Upcoming Events',seeAll:'See all',noUpcoming:'No upcoming events.',birthdayOf:"{n}'s birthday",today:'Today',
+treeTitle:'Family Tree',viewBranch:'Branch',viewAll:'Full tree',upTo:'Up to {n}',tapHint:'Tap a child to go down their line; tap the main person for details.',
+childrenN:'{n} children',noChildren:'No children recorded.',genN:'Generation {n}',founder:'Founding father',fromFounder:'{n} generations from {f}',son:'Son',daughter:'Daughter',spouse:'Spouse',
+profile:'Member Profile',lineageUp:'Lineage: {f} to {n}',children:'Children',parent:'Parent',born:'Born',died:'Passed away',location:'Location',phone:'Phone',call:'Call',
+deceased:'Of blessed memory',birthday:'Birthday',showInTree:'Show in tree',findRel:'Find relationship',
+relTitle:'Find Relationship',relIntro:'Choose two people to see how they are related.',personA:'First person',personB:'Second person',choose:'— Choose —',
+commonAnc:'Common ancestor',noCommon:'No common ancestor found.',samePerson:'Please choose two different people.',relPick:'Choose both people and their lineage appears here.',
+calTitle:'Calendar',ethiopian:'Ethiopian',gregorian:'Gregorian',nothingDay:'Nothing on this day.',ec:'E.C.',
+postTitle:'Post an announcement',evType:'Event type',evTitle:'Title',evDate:'Date',evTime:'Time',evLoc:'Location',evBy:'Your name',evPhone:'Contact phone (optional)',evMsg:'Message details',
+evPost:'Post',all:'All',ev_general:'Meeting / General',ev_wedding:'Wedding',ev_baptism:'Baptism',ev_mourning:'Mourning',ev_memorial:'Memorial / Teskar',
+noEvents:'No announcements yet.',postedBy:'Posted by',notify:'Notify all family',notifying:'Sending… {n}',notified:'Sent to {n} family members',
+smsApp:'SMS',posted:'Your announcement has been posted.',fillReq:'Please fill in the required fields (*).',confirmDelEv:'Delete this announcement?',readMore:'Read more',showLess:'Show less',
+searchPh:'Search by name or place…',living:'Living',deceasedF:'Passed away',noResults:'Nothing found.',members:'members',
+language:'Language',selectLang:'Choose your preferred language',adminPanel:'Admin Panel',install:'Install app',about:'About',
+aboutText:'Data is stored on this phone. To share live data across all family phones, see the setup notes at the end of the file.',
+loginTitle:'Admin Login',loginHint:'Only authorized admins (up to 4) can add, edit and delete members.',user:'Username',pass:'Password',
+login:'Sign in',logout:'Sign out',demo:'Demo login',badLogin:'Incorrect username or password.',welcome:'Welcome, {n}',
+addMember:'Add member',editMember:'Edit member',addChild:'Add child',edit:'Edit',delete:'Delete',sendAnn:'Send announcement',viewMembers:'View members',
+export:'Export backup',import:'Import backup',reset:'Reset sample',admins:'Admins',addAdmin:'Add admin',maxAdmins:'Maximum of 4 admins reached.',
+displayName:'Display name',changePass:'Change my password',newPass:'New password',save:'Save',cancel:'Cancel',saved:'Saved.',deleted:'Deleted.',
+hasChildren:'This member has children. Remove or move them first.',confirmDel:'Permanently delete this member?',nameReq:'Please enter a name.',
+cycleErr:'A person cannot have their own descendant as parent.',recent:'Recent activities',logAdd:'New member: {n}',logEdit:'Updated: {n}',logDel:'Removed: {n}',
+logAnn:'Announcement: {n}',noActivity:'No activity yet.',fName:'Name',fNameEn:'Name in English letters (optional)',
+nameHint:"Enter the person's own name only; father's and grandfather's names are added from the tree.",fParent:'Parent (father or mother)',noneFounder:'— None (founder) —',
+gender:'Gender',male:'Male',female:'Female',isDeceased:'Passed away',bornYear:'Birth year',bdate:'Birthday (optional)',diedYear:'Year of passing',fLoc:'Location',
+fLocEn:'Location in English (optional)',fSpouse:'Spouse name',photoUrl:'Photo link',upload:'Upload photo',removePhoto:'Remove photo',adminOnly:'Admins only.',
+viewOnly:'View-only — only admins can edit.',importOk:'Backup imported.',importBad:'This file is not a valid backup.',
+userExists:'That username already exists.',passShort:'Password must be at least 6 characters.',storageErr:'Could not save on this device.',
+confirmReset:'Replace all data with the sample family?',confirmRmAdmin:'Remove this admin?',remove:'Remove',fillAll:'Please fill in all fields.',
+photoErr:'Could not read this image.',close:'Close',generationsN:'{n} generations'},
+
+ti:{appTitle:'ሓረግ ስድራ',subtitle:'ስድራና · ውርሻና',tagline:'ሓደ ስድራ፣ ሓደ ሱር!',loading:'ይጽዓን ኣሎ…',hello:'ሰላም',guest:'ኣባል ስድራ',roleAdmin:'ኣመሓዳሪ',
+quote:'“ብሓባር ንሕይል፤ ሓደ ስድራ ኢና።”',navHome:'ገዛ',navTree:'ሓረግ',navMembers:'ኣባላት',navMore:'ተወሳኺ',
+tileTree:'ሓረግ ስድራ',tileRel:'ዝምድና ድለ',tileCal:'ዓውደ ኣዋርሕ',tileAnn:'ምልክታታት',tileMem:'ዝኽርን ሓዘንን',tileContacts:'ዝርዝር ስልኪ',
+upcoming:'ዝመጽኡ ፍጻመታት',seeAll:'ኩሉ ርአ',noUpcoming:'ዝመጽእ ፍጻመ የለን።',birthdayOf:'ልደት {n}',today:'ሎሚ',
+treeTitle:'ሓረግ ስድራ',viewBranch:'ጨንፈር',viewAll:'ምሉእ ሓረግ',upTo:'ናብ {n}',tapHint:'ናብ ሓረጎም ንምውራድ ንውሉዳት ጠውቑ፤ ዝርዝር ንምርኣይ ንቀንዲ ሰብ ጠውቑ።',
+childrenN:'{n} ውሉዳት',noChildren:'ዝተመዝገበ ውሉድ የለን።',genN:'{n}ይ ወለዶ',founder:'መሰረቲ ኣቦ',fromFounder:'ካብ {f} ብ{n}ይ ወለዶ',son:'ወዲ',daughter:'ጓል',spouse:'በዓል/ቲ ቤት',
+profile:'ሓበሬታ ኣባል',lineageUp:'ሓረግ፦ ካብ {f} ክሳብ {n}',children:'ውሉዳት',parent:'ወላዲ',born:'ዝተወልደሉ',died:'ዝሓለፈሉ',location:'ቦታ',phone:'ስልኪ',call:'ደውል',
+deceased:'ዝሓለፉ · ነፍሲ ሄር',birthday:'ዕለተ ልደት',showInTree:'ኣብ ኦም ኣርኢ',findRel:'ዝምድና ድለ',
+relTitle:'ዝምድና ድለ',relIntro:'ከመይ ከም ዝዛመዱ ንምርኣይ ክልተ ሰባት ምረጹ።',personA:'ቀዳማይ ሰብ',personB:'ካልኣይ ሰብ',choose:'— ምረጹ —',
+commonAnc:'ሓባራዊ ኣቦሓጎ',noCommon:'ሓባራዊ ኣቦሓጎ ኣይተረኽበን።',samePerson:'በጃኹም ክልተ ዝተፈላለዩ ሰባት ምረጹ።',relPick:'ክልቲኦም ሰባት ምስ መረጽኩም ሓረጎም ኣብዚ ይርአ።',
+calTitle:'ዓውደ ኣዋርሕ',ethiopian:'ኢትዮጵያዊ',gregorian:'ግሪጎርያዊ',nothingDay:'ኣብዚ መዓልቲ ዋላ ሓንቲ የለን።',ec:'ዓ.ም.',
+postTitle:'ምልክታ ለጥፍ',evType:'ዓይነት ፍጻመ',evTitle:'ኣርእስቲ',evDate:'ዕለት',evTime:'ሰዓት',evLoc:'ቦታ',evBy:'ሽምካ',evPhone:'ቁጽሪ ስልኪ (ኣማራጺ)',evMsg:'ዝርዝር መልእኽቲ',
+evPost:'ለጥፍ',all:'ኩሉ',ev_general:'ኣኼባ / ሓፈሻዊ',ev_wedding:'መርዓ',ev_baptism:'ክርስትና',ev_mourning:'ሓዘን',ev_memorial:'ተዝካር',
+noEvents:'ገና ምልክታ የለን።',postedBy:'ዝለጠፎ',notify:'ንኹሉ ስድራ ኣፍልጥ',notifying:'ይለኣኽ ኣሎ… {n}',notified:'ን{n} ኣባላት ስድራ ተላኢኹ',
+smsApp:'ብመልእኽቲ',posted:'ምልክታኻ ተለጢፉ።',fillReq:'በጃኹም ኣድለይቲ ቦታታት (*) ምልኡ።',confirmDelEv:'እዚ ምልክታ ይደምሰስ?',readMore:'ተወሳኺ ኣንብብ',showLess:'ኣሕጽር',
+searchPh:'ብሽም ወይ ብቦታ ድለ…',living:'ብህይወት ዘለዉ',deceasedF:'ዝሓለፉ',noResults:'ዋላ ሓደ ኣይተረኽበን።',members:'ኣባላት',
+language:'ቋንቋ',selectLang:'ዝመረጽኩምዎ ቋንቋ ምረጹ',adminPanel:'ክፍሊ ኣመሓዳሪ',install:'ኣፕ ኣእቱ',about:'ብዛዕባ እዚ ኣፕ',
+aboutText:'ሓበሬታ ኣብዚ ስልኪ ይዕቀብ። ኩሎም ስልክታት ስድራ ሓደ ዓይነት ሓበሬታ ክርእዩ፡ ኣብ መወዳእታ ፋይል ዘሎ መምርሒ ርአዩ።',
+loginTitle:'ምእታው ኣመሓዳሪ',loginHint:'ፍቑዳት ኣመሓደርቲ ጥራይ (ክሳብ 4) ኣባላት ክውስኹ፡ ከመሓይሹን ክድምስሱን ይኽእሉ።',user:'ሽም ተጠቃሚ',pass:'መሕለፊ ቃል',
+login:'እቶ',logout:'ውጻእ',demo:'ናይ ፈተነ ምእታው',badLogin:'ጌጋ ሽም ወይ መሕለፊ ቃል።',welcome:'እንቋዕ ብደሓን መጻእኩም፡ {n}',
+addMember:'ኣባል ወስኽ',editMember:'ኣባል ኣመሓይሽ',addChild:'ውሉድ ወስኽ',edit:'ኣመሓይሽ',delete:'ደምስስ',sendAnn:'ምልክታ ስደድ',viewMembers:'ኣባላት ርአ',
+export:'ቅዳሕ ኣውጽእ',import:'ቅዳሕ ኣእቱ',reset:'ኣብነት መልስ',admins:'ኣመሓደርቲ',addAdmin:'ኣመሓዳሪ ወስኽ',maxAdmins:'ዝለዓለ ቁጽሪ (4) ኣመሓደርቲ በጺሑ።',
+displayName:'ዝርአ ሽም',changePass:'መሕለፊ ቃለይ ቀይር',newPass:'ሓድሽ መሕለፊ ቃል',save:'ዓቅብ',cancel:'ኣቋርጽ',saved:'ተዓቂቡ።',deleted:'ተደምሲሱ።',
+hasChildren:'እዚ ኣባል ውሉዳት ኣለውዎ። ቅድም ኣልግስዎም ወይ ኣግዕዝዎም።',confirmDel:'እዚ ኣባል ንሓዋሩ ይደምሰስ?',nameReq:'በጃኹም ሽም ኣእትዉ።',
+cycleErr:'ሓደ ሰብ ዘርኡ ከም ወላዲ ክመርጽ ኣይክእልን።',recent:'ናይ ቀረባ ንጥፈታት',logAdd:'ሓድሽ ኣባል፦ {n}',logEdit:'ተመሓይሹ፦ {n}',logDel:'ተደምሲሱ፦ {n}',
+logAnn:'ምልክታ፦ {n}',noActivity:'ገና ንጥፈት የለን።',fName:'ሽም',fNameEn:'ሽም ብእንግሊዝኛ ፊደል (ኣማራጺ)',
+nameHint:'ናይ ባዕሎም ሽም ጥራይ ኣእትዉ፤ ሽም ኣቦን ኣቦሓጎን ካብ ሓረግ ባዕሉ ይውሰኽ።',fParent:'ወላዲ (ኣቦ ወይ ኣደ)',noneFounder:'— የለን (መሰረቲ) —',
+gender:'ጾታ',male:'ተባዕታይ',female:'ኣንስተይቲ',isDeceased:'ዝሓለፉ እዮም',bornYear:'ዓመተ ልደት',bdate:'ዕለተ ልደት (ኣማራጺ)',diedYear:'ዝሓለፉሉ ዓመት',fLoc:'ቦታ',
+fLocEn:'ቦታ ብእንግሊዝኛ (ኣማራጺ)',fSpouse:'ሽም በዓል/ቲ ቤት',photoUrl:'መላግቦ ስእሊ',upload:'ስእሊ ጽዓን',removePhoto:'ስእሊ ኣልግስ',adminOnly:'ንኣመሓደርቲ ጥራይ።',
+viewOnly:'ንምርኣይ ጥራይ — ኣመሓደርቲ ጥራይ የመሓይሹ።',importOk:'ቅዳሕ ኣትዩ።',importBad:'እዚ ፋይል ቅኑዕ ቅዳሕ ኣይኮነን።',
+userExists:'እዚ ሽም ተጠቃሚ ድሮ ኣሎ።',passShort:'መሕለፊ ቃል እንተወሓደ 6 ፊደላት ክኸውን ኣለዎ።',storageErr:'ኣብዚ መሳርሒ ክዕቀብ ኣይከኣለን።',
+confirmReset:'ኩሉ ሓበሬታ ብናይ ኣብነት ስድራ ይተካእ?',confirmRmAdmin:'እዚ ኣመሓዳሪ ይለገስ?',remove:'ኣልግስ',fillAll:'በጃኹም ኩሉ ቦታታት ምልኡ።',
+photoErr:'እዚ ስእሊ ክንበብ ኣይከኣለን።',close:'ዕጸው',generationsN:'{n} ወለዶታት'}
+};
+Object.assign(I18N.am,{navChat:'መልእክት',chatTitle:'መልእክቶች',familyChat:'የቤተሰብ ውይይት',familyChatSub:'ሁሉም የቤተሰብ አባላት',chatBannerSub:'ጽሑፍ፣ ፎቶና የድምፅ መልእክት',
+joinTitle:'ወደ ውይይቱ ይግቡ',joinHint:'ስምዎን ከቤተሰብ ዝርዝር ይምረጡ፤ ባለ 4 አኃዝ ሚስጥር ቁጥር ያስገቡ። መጀመሪያ ሲገቡ የሚያስገቡት ቁጥር ሚስጥር ቁጥርዎ ይሆናል።',
+yourName:'ስምዎ',pin:'ሚስጥር ቁጥር (4 አኃዝ)',join:'ግባ',badPin:'የተሳሳተ ሚስጥር ቁጥር።',pinFormat:'ሚስጥር ቁጥሩ 4 አኃዝ መሆን አለበት።',pinSet:'ሚስጥር ቁጥርዎ ተቀምጧል።',
+leaveChat:'ከውይይቱ ውጣ',newChat:'አዲስ ውይይት',typeMsg:'መልእክት ይጻፉ…',photo:'ፎቶ',voiceMsg:'የድምፅ መልእክት',recording:'በመቅዳት ላይ',
+micDenied:'ማይክሮፎን መጠቀም አልተፈቀደም።',micNA:'ይህ ስልክ ድምፅ መቅዳት አይደግፍም።',noMsgs:'እስካሁን መልእክት የለም። ሰላም ብለው ይጀምሩ!',newMsgs:'{n} አዲስ መልእክት',
+sendMsg:'መልእክት ላክ',localMode:'ፋየርቤዝ ስላልተገናኘ መልእክቶቹ በዚህ ስልክ ላይ ብቻ ይቀመጣሉ።',liveMode:'በቀጥታ ተገናኝቷል — መልእክቶች ለሁሉም ይደርሳሉ',connecting:'በመገናኘት ላይ…',
+syncErr:'ከአገልጋዩ ጋር መገናኘት አልተቻለም።',confirmDelMsg:'ይህ መልእክት ይሰረዝ?',you:'እርስዎ',msgTooBig:'ፋይሉ በጣም ትልቅ ነው።',signedAs:'እንደ {n} ገብተዋል',
+chooseMember:'ማንን ማነጋገር ይፈልጋሉ?',storageFull:'ማከማቻው ሞልቷል፤ የቆዩ መልእክቶች ተሰርዘዋል።'});
+Object.assign(I18N.en,{navChat:'Chat',chatTitle:'Messages',familyChat:'Family chat',familyChatSub:'All family members',chatBannerSub:'Text, photos and voice messages',
+joinTitle:'Join the chat',joinHint:'Choose your name from the family list and enter a 4-digit PIN. The first time, the PIN you enter becomes yours.',
+yourName:'Your name',pin:'PIN (4 digits)',join:'Join',badPin:'Wrong PIN.',pinFormat:'PIN must be 4 digits.',pinSet:'Your PIN has been set.',
+leaveChat:'Leave chat',newChat:'New chat',typeMsg:'Type a message…',photo:'Photo',voiceMsg:'Voice message',recording:'Recording',
+micDenied:'Microphone permission was denied.',micNA:'This device cannot record audio.',noMsgs:'No messages yet. Say hello!',newMsgs:'{n} new messages',
+sendMsg:'Send message',localMode:'Firebase is not connected, so messages stay on this phone only.',liveMode:'Live — messages reach everyone',connecting:'Connecting…',
+syncErr:'Could not reach the server.',confirmDelMsg:'Delete this message?',you:'You',msgTooBig:'The file is too large.',signedAs:'Signed in as {n}',
+chooseMember:'Who do you want to message?',storageFull:'Storage is full; older messages were removed.'});
+Object.assign(I18N.ti,{navChat:'መልእኽቲ',chatTitle:'መልእኽትታት',familyChat:'ዝርርብ ስድራ',familyChatSub:'ኩሎም ኣባላት ስድራ',chatBannerSub:'ጽሑፍ፡ ስእልን ናይ ድምጺ መልእኽትን',
+joinTitle:'ናብ ዝርርብ እቶ',joinHint:'ሽምኩም ካብ ዝርዝር ስድራ ምረጹ፤ ናይ 4 ኣሃዝ ምስጢራዊ ቁጽሪ ኣእትዉ። ፈለማ ክትኣትዉ ዘእተኹምዎ ቁጽሪ ናትኩም ይኸውን።',
+yourName:'ሽምኩም',pin:'ምስጢራዊ ቁጽሪ (4 ኣሃዝ)',join:'እቶ',badPin:'ጌጋ ምስጢራዊ ቁጽሪ።',pinFormat:'ምስጢራዊ ቁጽሪ 4 ኣሃዝ ክኸውን ኣለዎ።',pinSet:'ምስጢራዊ ቁጽሪኹም ተዓቂቡ።',
+leaveChat:'ካብ ዝርርብ ውጻእ',newChat:'ሓድሽ ዝርርብ',typeMsg:'መልእኽቲ ጸሓፉ…',photo:'ስእሊ',voiceMsg:'ናይ ድምጺ መልእኽቲ',recording:'ይቕዳሕ ኣሎ',
+micDenied:'ማይክሮፎን ክጥቀም ኣይተፈቕደን።',micNA:'እዚ ስልኪ ድምጺ ክቐድሕ ኣይክእልን።',noMsgs:'ገና መልእኽቲ የለን። ሰላም ኢልኩም ጀምሩ!',newMsgs:'{n} ሓድሽ መልእኽቲ',
+sendMsg:'መልእኽቲ ስደድ',localMode:'ፋየርቤዝ ስለዘይተኣሳሰረ መልእኽትታት ኣብዚ ስልኪ ጥራይ ይዕቀቡ።',liveMode:'ብቐጥታ ተኣሳሲሩ — መልእኽትታት ንኹሉ ይበጽሑ',connecting:'ይራኸብ ኣሎ…',
+syncErr:'ምስ ኣገልጋሊ ክራኸብ ኣይከኣለን።',confirmDelMsg:'እዚ መልእኽቲ ይደምሰስ?',you:'ንስኹም',msgTooBig:'ፋይል ኣዝዩ ዓቢ እዩ።',signedAs:'ከም {n} ኣቲኹም',
+chooseMember:'መን ከተዘራርቡ ትደልዩ?',storageFull:'መዐቀቢ መሊኡ፤ ዝኣረጉ መልእኽትታት ተደምሲሶም።'});
+Object.assign(I18N.am,{spousesL:'የትዳር አጋሮች',addSpouse:'ሚስት ጨምር',wife:'ሚስት',mother:'እናት',motherOnly:'እናት (ያለ ጋብቻ)',unknownName:'ስሟ ያልታወቀ',bornOf:'ከ{n} የተወለዱ',birthPlace:'የትውልድ ቦታ',storyL:'ታሪክ',storyPh:'የሕይወት ታሪክ፣ ሥራ፣ ትዝታ…',momUnknown:'— ያልታወቀ —',allKids:'ሁሉም'});
+Object.assign(I18N.en,{spousesL:'Spouses',addSpouse:'Add wife',wife:'Wife',mother:'Mother',motherOnly:'Mother (not married)',unknownName:'Name unknown',bornOf:'Born of {n}',birthPlace:'Birthplace',storyL:'Story',storyPh:'Life story, work, memories…',momUnknown:'— Unknown —',allKids:'All'});
+Object.assign(I18N.ti,{spousesL:'በዓልቲ ቤታት',addSpouse:'በዓልቲ ቤት ወስኽ',wife:'በዓልቲ ቤት',mother:'ኣደ',motherOnly:'ኣደ (ብዘይ መርዓ)',unknownName:'ሽማ ዘይፍለጥ',bornOf:'ካብ {n} ዝተወልዱ',birthPlace:'ዝተወልደሉ ቦታ',storyL:'ታሪኽ',storyPh:'ታሪኽ ህይወት፡ ስራሕ፡ ዝኽሪ…',momUnknown:'— ዘይፍለጥ —',allKids:'ኩሎም'});
+Object.assign(I18N.am,{waChat:'ዋትስአፕ',smsOne:'አጭር መልእክት'});Object.assign(I18N.en,{waChat:'WhatsApp',smsOne:'SMS'});Object.assign(I18N.ti,{waChat:'ዋትስኣፕ',smsOne:'ሕጽር መልእኽቲ'});
+Object.assign(I18N.am,{verifyTitle:'የማረጋገጫ ኮድ ያስገቡ',verifyHint:'ኮዱን ከቤተሰቡ አስተዳዳሪ በዋትስአፕ ወይም በቴሌግራም ያገኛሉ።',verify:'አረጋግጥ',
+badCode:'ኮዱ ትክክል አይደለም ወይም ቀድሞ ጥቅም ላይ ውሏል።',verified:'እንኳን ደህና መጡ!',setupTitle:'የመጀመሪያ ዝግጅት',
+setupHint:'ይህ መተግበሪያ ገና አስተዳዳሪ የለውም። እርስዎ ብቸኛው አስተዳዳሪ ይሆናሉ። ስምዎን ከሐረጉ ይምረጡ።',setupBtn:'አስተዳዳሪ ሁን',
+fbError:'ከአገልጋዩ ጋር መገናኘት አልተቻለም። ኢንተርኔትዎን አረጋግጠው እንደገና ይሞክሩ።',retry:'እንደገና ሞክር',invites:'የማረጋገጫ ኮዶች',inviteFor:'ኮዱ ለማን ነው?',
+makeCode:'ኮድ ፍጠር',codeFor:'ኮድ ለ{n}',shareWA:'በዋትስአፕ ላክ',shareTG:'በቴሌግራም ላክ',copy:'ቅዳ',copied:'ተቀድቷል።',used:'ጥቅም ላይ ውሏል',pending:'በመጠባበቅ ላይ',
+verifiedUsers:'የተረጋገጡ ስልኮች',revoke:'አግድ',confirmRevoke:'ይህ ስልክ ከመተግበሪያው ይታገድ?',notAdmin:'የአስተዳዳሪ ክፍሉን መጠቀም የሚችለው የቤተሰቡ አስተዳዳሪ ብቻ ነው።',
+noInvites:'እስካሁን ኮድ አልተፈጠረም።',confirmRmInv:'ይህ ኮድ ይሰረዝ?',
+inviteMsg:'ሰላም {name}! የቤተሰባችንን ሐረግ መተግበሪያ ይጫኑ፦\n{link}\n\nመተግበሪያውን ሲከፍቱ ይህን የማረጋገጫ ኮድ ያስገቡ፦ {code}'});
+Object.assign(I18N.en,{verifyTitle:'Enter your verification code',verifyHint:'You receive the code from the family admin via WhatsApp or Telegram.',verify:'Verify',
+badCode:'This code is wrong or has already been used.',verified:'Welcome!',setupTitle:'First-time setup',
+setupHint:'This app has no admin yet. You will become its only admin. Choose your name from the tree.',setupBtn:'Become admin',
+fbError:'Could not reach the server. Check your internet and try again.',retry:'Try again',invites:'Verification codes',inviteFor:'Who is the code for?',
+makeCode:'Create code',codeFor:'Code for {n}',shareWA:'Send via WhatsApp',shareTG:'Send via Telegram',copy:'Copy',copied:'Copied.',used:'Used',pending:'Pending',
+verifiedUsers:'Verified phones',revoke:'Block',confirmRevoke:'Block this phone from the app?',notAdmin:'Only the family admin can use this section.',
+noInvites:'No codes created yet.',confirmRmInv:'Delete this code?',
+inviteMsg:'Hi {name}! Install our family tree app:\n{link}\n\nWhen you open it, enter this verification code: {code}'});
+Object.assign(I18N.ti,{verifyTitle:'ናይ ምርግጋጽ ኮድ ኣእትዉ',verifyHint:'ኮድ ካብ ኣመሓዳሪ ስድራ ብዋትስኣፕ ወይ ብቴሌግራም ትረኽቡ።',verify:'ኣረጋግጽ',
+badCode:'እዚ ኮድ ጌጋ እዩ ወይ ድሮ ተጠቒምሉ እዩ።',verified:'እንቋዕ ብደሓን መጻእኩም!',setupTitle:'ናይ መጀመርታ ምድላው',
+setupHint:'እዚ ኣፕ ገና ኣመሓዳሪ የብሉን። ንስኹም በይንኹም ኣመሓዳሪ ክትኮኑ ኢኹም። ሽምኩም ካብ ሓረግ ምረጹ።',setupBtn:'ኣመሓዳሪ ኩን',
+fbError:'ምስ ኣገልጋሊ ክራኸብ ኣይከኣለን። ኢንተርነትኩም ኣረጋጊጽኩም እንደገና ፈትኑ።',retry:'እንደገና ፈትን',invites:'ኮድታት ምርግጋጽ',inviteFor:'ኮድ ንመን እዩ?',
+makeCode:'ኮድ ፍጠር',codeFor:'ኮድ ን{n}',shareWA:'ብዋትስኣፕ ስደድ',shareTG:'ብቴሌግራም ስደድ',copy:'ቕዳሕ',copied:'ተቐዲሑ።',used:'ተጠቒሙ',pending:'ይጽበ ኣሎ',
+verifiedUsers:'ዝተረጋገጹ ስልክታት',revoke:'ኣግድ',confirmRevoke:'እዚ ስልኪ ካብ ኣፕ ይኣገድ?',notAdmin:'ነዚ ክፍሊ ኣመሓዳሪ ስድራ ጥራይ እዩ ዝጥቀመሉ።',
+noInvites:'ገና ኮድ ኣይተፈጥረን።',confirmRmInv:'እዚ ኮድ ይደምሰስ?',
+inviteMsg:'ሰላም {name}! ናይ ስድራና ሓረግ ኣፕ ጽዓኑ፦\n{link}\n\nኣፕ ክትከፍቱ ከለኹም እዚ ኮድ ኣእትዉ፦ {code}'});
+Object.assign(I18N.am,{husband:'ባል',wifeTag:'ባለቤቱ',husbandTag:'ባለቤቷ',wives:'ሚስቶች',husbands:'ባሎች',addWife:'ሚስት ጨምር',addHusband:'ባል ጨምር',father:'አባት',fatherOnly:'አባት (ያለ ጋብቻ)',unknownM:'ስሙ ያልታወቀ',
+moreInfo:'ተጨማሪ መረጃ',cal_ec:'ዓ.ም.',cal_gc:'እ.ኤ.አ.',saveAdd:'አስቀምጥና ሌላ ጨምር',bulkAdd:'ልጆችን በአንድ ጊዜ ጨምር',bulkHint:'ስሞቹን በመስመር ወይም በኮማ (፣) ለይተው ይጻፉ ወይም ይለጥፉ። 🎤 በድምፅም ማስገባት ይችላሉ።',bulkNext:'ቀጥል',bulkSave:'ሁሉንም አስቀምጥ ({n})',bulkSaved:'{n} ልጆች ተጨምረዋል።',tapGender:'ሴቶቹን ለማስተካከል ♂ የሚለውን ይንኩ።',reorder:'ቅደም ተከተል',
+voiceNA:'ይህ ስልክ በድምፅ መጻፍ አይደግፍም።',listening:'በማዳመጥ ላይ… ይናገሩ',voiceHint:'ስም ይናገሩ፣ ትንሽ ቆም ይበሉ፣ ቀጣዩን ይናገሩ። ሲጨርሱ 🎤ን እንደገና ይንኩ።',
+reqAccess:'ፈቃድ ጠይቅ',reqTitle:'የመግቢያ ፈቃድ ጥያቄ',reqHint:'ስምዎን ይጻፉ፤ አስተዳዳሪው ሲያጸድቅ መተግበሪያው በራሱ ይከፈታል።',yourFather:'የአባትዎ ስም',note:'መልእክት (አማራጭ)',sendReq:'ጥያቄ ላክ',
+waiting:'ጥያቄዎ ተልኳል። አስተዳዳሪው ሲያጸድቅ መተግበሪያው በራሱ ይከፈታል፤ ይህን ገጽ ክፍት መተው አያስፈልግም።',rejected:'ጥያቄዎ ተቀባይነት አላገኘም።',cancelReq:'ጥያቄውን ሰርዝ',haveCode:'ኮድ አለኝ',
+requests:'የፈቃድ ጥያቄዎች',whoIs:'በሐረጉ ውስጥ ማን ነው?',approve:'ፍቀድ',reject:'ውድቅ አድርግ',approved:'ጸድቋል።',roleEditor:'አራሚ',makeEditor:'አራሚ አድርግ',removeEditor:'አራሚነት አንሳ',
+proposals:'ለግምገማ የቀረቡ',accept:'ተቀበል',submitted:'ለአስተዳዳሪው ግምገማ ቀርቧል።',pNew:'አዲስ አባል፦ {n}',pDel:'ይሰረዝ፦ {n}',pEdit:'ማስተካከያ፦ {n}',pOrder:'የልጆች ቅደም ተከተል፦ {n}',byL:'ያቀረበው'});
+Object.assign(I18N.en,{husband:'Husband',wifeTag:'Wife',husbandTag:'Husband',wives:'Wives',husbands:'Husbands',addWife:'Add wife',addHusband:'Add husband',father:'Father',fatherOnly:'Father (not married)',unknownM:'Name unknown',
+moreInfo:'More details',cal_ec:'E.C.',cal_gc:'G.C.',saveAdd:'Save & add another',bulkAdd:'Add several children',bulkHint:'Type or paste names, one per line or separated by commas. 🎤 You can also speak them.',bulkNext:'Next',bulkSave:'Save all ({n})',bulkSaved:'{n} children added.',tapGender:'Tap ♂ to switch daughters to ♀.',reorder:'Order',
+voiceNA:'Voice typing is not supported on this device.',listening:'Listening… speak now',voiceHint:'Say a name, pause, then the next. Tap 🎤 again when done.',
+reqAccess:'Request access',reqTitle:'Access request',reqHint:'Write your name; the app opens by itself once the admin approves.',yourFather:"Your father's name",note:'Message (optional)',sendReq:'Send request',
+waiting:'Your request was sent. When the admin approves, the app opens by itself; you do not need to keep this page open.',rejected:'Your request was not accepted.',cancelReq:'Cancel request',haveCode:'I have a code',
+requests:'Access requests',whoIs:'Who is this in the tree?',approve:'Approve',reject:'Reject',approved:'Approved.',roleEditor:'Editor',makeEditor:'Make editor',removeEditor:'Remove editor',
+proposals:'Pending review',accept:'Accept',submitted:'Sent to the admin for review.',pNew:'New member: {n}',pDel:'Delete: {n}',pEdit:'Edit: {n}',pOrder:'Children order: {n}',byL:'By'});
+Object.assign(I18N.ti,{husband:'ሰብኣይ',wifeTag:'በዓልቲ ቤቱ',husbandTag:'በዓል ቤታ',wives:'ኣንስቲ',husbands:'ሰብኡት',addWife:'በዓልቲ ቤት ወስኽ',addHusband:'ሰብኣይ ወስኽ',father:'ኣቦ',fatherOnly:'ኣቦ (ብዘይ መርዓ)',unknownM:'ሽሙ ዘይፍለጥ',
+moreInfo:'ተወሳኺ ሓበሬታ',cal_ec:'ዓ.ም.',cal_gc:'ብፈረንጂ',saveAdd:'ዓቅብን ካልእ ወስኽን',bulkAdd:'ብዙሓት ውሉዳት ብሓንሳብ ወስኽ',bulkHint:'ሽማት ብመስመር ወይ ብኮማ (፣) ፈሊኹም ጸሓፉ ወይ ለጥፉ። 🎤 ብድምጺ እውን ይከኣል።',bulkNext:'ቀጽል',bulkSave:'ኩሉ ዓቅብ ({n})',bulkSaved:'{n} ውሉዳት ተወሲኾም።',tapGender:'ንኣዋልድ ♂ ጠውቑ።',reorder:'ስርዓት',
+voiceNA:'እዚ ስልኪ ብድምጺ ምጽሓፍ ኣይድግፍን።',listening:'ይሰምዕ ኣሎ… ተዛረቡ',voiceHint:'ሽም ተዛረቡ፡ ቁሩብ ደው በሉ፡ ዝቕጽል ተዛረቡ። ምስ ወዳእኩም 🎤 ደጊምኩም ጠውቑ።',
+reqAccess:'ፍቓድ ሕተት',reqTitle:'ሕቶ ፍቓድ ምእታው',reqHint:'ሽምኩም ጸሓፉ፤ ኣመሓዳሪ ምስ ኣጽደቐ ኣፕ ባዕሉ ይኽፈት።',yourFather:'ሽም ኣቦኹም',note:'መልእኽቲ (ኣማራጺ)',sendReq:'ሕቶ ስደድ',
+waiting:'ሕቶኹም ተላኢኹ። ኣመሓዳሪ ምስ ኣጽደቐ ኣፕ ባዕሉ ይኽፈት።',rejected:'ሕቶኹም ተቐባልነት ኣይረኸበን።',cancelReq:'ሕቶ ሰርዝ',haveCode:'ኮድ ኣለኒ',
+requests:'ሕቶታት ፍቓድ',whoIs:'ኣብ ሓረግ መን እዩ?',approve:'ፍቐድ',reject:'ንጸግ',approved:'ጸዲቑ።',roleEditor:'ኣራሚ',makeEditor:'ኣራሚ ግበር',removeEditor:'ኣራምነት ኣልዕል',
+proposals:'ንገምጋም ዝቐረቡ',accept:'ተቐበል',submitted:'ንገምጋም ኣመሓዳሪ ቐሪቡ።',pNew:'ሓድሽ ኣባል፦ {n}',pDel:'ይደምሰስ፦ {n}',pEdit:'ምምሕያሽ፦ {n}',pOrder:'ስርዓት ውሉዳት፦ {n}',byL:'ዘቕረቦ'});
+Object.assign(I18N.am,{sortAlpha:'በፊደል',sortGen:'በትውልድ',sortPlace:'በቦታ',searchName:'ስም ይፈልጉ…',cropTitle:'ፎቶውን ያስተካክሉ',cropHint:'ፎቶውን በጣትዎ ያንቀሳቅሱ፤ ለማጉላት ሁለት ጣት ይጠቀሙ ወይም ከታች ያለውን ተንሸራታች ይጎትቱ።',useIt:'ተጠቀም',adjustPhoto:'ፎቶ አስተካክል',findInTree:'በዛፉ ላይ ፈልግ'});
+Object.assign(I18N.en,{sortAlpha:'A–Z',sortGen:'By generation',sortPlace:'By place',searchName:'Search a name…',cropTitle:'Adjust the photo',cropHint:'Drag the photo with your finger; pinch with two fingers or use the slider to zoom.',useIt:'Use',adjustPhoto:'Adjust photo',findInTree:'Find in tree'});
+Object.assign(I18N.ti,{sortAlpha:'ብፊደል',sortGen:'ብወለዶ',sortPlace:'ብቦታ',searchName:'ሽም ድለዩ…',cropTitle:'ስእሊ ኣመዓራርዩ',cropHint:'ስእሊ ብኢድኩም ኣንቀሳቕሱ፤ ንምግዳፍ ብኽልተ ኣጻብዕ ወይ ብታሕቲ ዘሎ መንሸራተቲ ተጠቐሙ።',useIt:'ተጠቐም',adjustPhoto:'ስእሊ ኣመዓራሪ',findInTree:'ኣብ ኦም ድለ'});
+const LANGS=[['am','አማርኛ','Amharic','አ','#e3f5e1','#15803d'],['en','English','English','En','#dbe8ff','#1d4ed8'],['ti','ትግርኛ','Tigrinya','ት','#fff2dc','#b45309']];
+const LOCALES={am:'am-ET',en:'en-GB',ti:'ti-ET'};
+const ETH_MONTHS={
+  am:['መስከረም','ጥቅምት','ኅዳር','ታኅሣሥ','ጥር','የካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰኔ','ሐምሌ','ነሐሴ','ጳጉሜን'],
+  ti:['መስከረም','ጥቅምቲ','ሕዳር','ታሕሳስ','ጥሪ','ለካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰነ','ሓምለ','ነሓሰ','ጳጉሜን'],
+  en:['Meskerem','Tikimt','Hidar','Tahsas','Tir','Yekatit','Megabit','Miyazya','Ginbot','Sene','Hamle','Nehase','Pagume']};
+const WD={am:['እሑድ','ሰኞ','ማክሰ','ረቡዕ','ሐሙስ','ዓርብ','ቅዳሜ'],ti:['ሰን','ሰኑ','ሰሉ','ረቡ','ሓሙ','ዓር','ቀዳ'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
+const TYPES=['general','wedding','baptism','mourning','memorial'];
+const MOURN=new Set(['mourning','memorial']);
+const TYPE_ICON={general:'📢',wedding:'💍',baptism:'✝️',mourning:'🕯️',memorial:'🕊️'};
+
+/* =========================================================
+   2. GRAPHICS
+   ========================================================= */
+const P={
+ home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+ tree:'<circle cx="12" cy="8" r="5"/><path d="M12 13v8M8 21h8M12 16l-3-2M12 15l3-2"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ back:'<path d="M15 18l-6-6 6-6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+ phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+ edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+ cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
+ cake:'<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8M4 16c2 1 4-1 4-1s2 2 4 0 4 1 4 1 2 1 4 0M2 21h20M12 11V7"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+ lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+ upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',megaphone:'<path d="M3 11v2a2 2 0 0 0 2 2h2l8 5V4L7 9H5a2 2 0 0 0-2 2z"/><path d="M19 8a5 5 0 0 1 0 8"/>',
+ reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+ info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>'
+};
+Object.assign(P,{chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/>',send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>'});
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
+
+const TILE_SVG={
+ tree:'<svg viewBox="0 0 48 48"><rect x="21" y="26" width="6" height="15" rx="2" fill="#8b5a2b"/><circle cx="24" cy="15" r="11" fill="#2fa84f"/><circle cx="14" cy="21" r="8" fill="#43b85c"/><circle cx="34" cy="21" r="8" fill="#43b85c"/><circle cx="24" cy="23" r="7" fill="#1f8f3e"/><rect x="12" y="40" width="24" height="3" rx="1.5" fill="#6b8f3a"/></svg>',
+ rel:'<svg viewBox="0 0 48 48"><circle cx="15" cy="16" r="7" fill="#2563eb"/><path d="M4 39c0-7 5-12 11-12s11 5 11 12z" fill="#2563eb"/><circle cx="34" cy="18" r="6" fill="#22a447"/><path d="M24 40c0-6 4-10 10-10s10 4 10 10z" fill="#22a447"/><path d="M19 8c6-6 13-5 16 3" stroke="#f5b301" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+ cal:'<svg viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="33" rx="6" fill="#fff" stroke="#2563eb" stroke-width="3"/><path d="M6 15a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v4H6z" fill="#2563eb"/><rect x="14" y="5" width="4" height="8" rx="2" fill="#1e40af"/><rect x="30" y="5" width="4" height="8" rx="2" fill="#1e40af"/><g fill="#93b4f5"><rect x="12" y="24" width="6" height="5" rx="1"/><rect x="21" y="24" width="6" height="5" rx="1"/><rect x="30" y="24" width="6" height="5" rx="1"/><rect x="12" y="32" width="6" height="5" rx="1"/><rect x="30" y="32" width="6" height="5" rx="1"/></g><rect x="21" y="32" width="6" height="5" rx="1" fill="#e53935"/></svg>',
+ ann:'<svg viewBox="0 0 48 48"><path d="M8 20h6l18-10v28L14 28H8a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3z" fill="#f59e0b"/><path d="M14 28l3 11h5l-2-11z" fill="#d97706"/><path d="M37 17c3 2 3 12 0 14M41 13c5 4 5 18 0 22" stroke="#22a447" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+ mem:'<svg viewBox="0 0 48 48"><path d="M24 3c4 5 5 8 0 13-5-5-4-8 0-13z" fill="#f59e0b"/><path d="M24 7c2 3 2 5 0 7-2-2-2-4 0-7z" fill="#fde68a"/><rect x="17" y="18" width="14" height="22" rx="3" fill="#fbbf24"/><rect x="20" y="21" width="3" height="15" rx="1.5" fill="#fde68a"/><rect x="13" y="39" width="22" height="5" rx="2.5" fill="#a16207"/></svg>',
+ phone:'<svg viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" rx="11" fill="#8b5cf6"/><path d="M34 29.5v3.2a2.1 2.1 0 0 1-2.3 2.1 21 21 0 0 1-9.1-3.2 20.6 20.6 0 0 1-6.3-6.3 21 21 0 0 1-3.2-9.2 2.1 2.1 0 0 1 2.1-2.3h3.2a2.1 2.1 0 0 1 2.1 1.8l.7 3a2.1 2.1 0 0 1-.5 2.2l-1.4 1.4a16.8 16.8 0 0 0 6.3 6.3l1.4-1.4a2.1 2.1 0 0 1 2.2-.5l3 .7a2.1 2.1 0 0 1 1.8 2.2z" fill="#fff"/></svg>'
+};
+const LOGO=(id)=>`<svg class="lg" viewBox="0 0 200 190" aria-hidden="true"><defs><linearGradient id="cg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd17a"/><stop offset="1" stop-color="#16803a"/></linearGradient><linearGradient id="tg${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b4423"/><stop offset=".5" stop-color="#9a6a3c"/><stop offset="1" stop-color="#6b4423"/></linearGradient></defs>
+<path d="M22 122a78 78 0 0 1 156 0" fill="none" stroke="#f5b301" stroke-width="5" stroke-linecap="round"/>
+<path d="M90 160c4-20 5-40 2-58l-18-16 4-4 17 12V70h10v24l17-12 4 4-18 16c-3 18-2 38 2 58z" fill="url(#tg${id})"/>
+<g fill="url(#cg${id})"><circle cx="100" cy="50" r="32"/><circle cx="64" cy="66" r="25"/><circle cx="136" cy="66" r="25"/><circle cx="80" cy="36" r="20"/><circle cx="120" cy="36" r="20"/><circle cx="46" cy="86" r="15"/><circle cx="154" cy="86" r="15"/></g>
+<g fill="#ffffff" opacity=".25"><circle cx="90" cy="36" r="8"/><circle cx="62" cy="58" r="6"/><circle cx="130" cy="56" r="6"/></g>
+<g fill="#1d4ed8"><circle cx="58" cy="130" r="9"/><path d="M44 166c0-15 6-25 14-25s14 10 14 25z"/><circle cx="78" cy="140" r="6.5"/><path d="M68 166c0-11 4-18 10-18s10 7 10 18z"/><circle cx="142" cy="130" r="9"/><path d="M128 166c0-15 6-25 14-25s14 10 14 25z"/><circle cx="122" cy="140" r="6.5"/><path d="M112 166c0-11 4-18 10-18s10 7 10 18z"/></g>
+<path d="M30 172c46-9 94-9 140 0" stroke="#22a447" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+const EMBLEM='<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#334a7d"/><stop offset="1" stop-color="#1e2f55"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#eg)"/><circle cx="32" cy="32" r="26" fill="none" stroke="#f5b301" stroke-width="1.2" stroke-dasharray="2 2.4"/><g fill="none" stroke="#f5c542" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M32 12l4.5 5.5L32 23l-4.5-5.5Z M32 41l4.5 5.5L32 52l-4.5-5.5Z M12 32l5.5-4.5L23 32l-5.5 4.5Z M41 32l5.5-4.5L52 32l-5.5 4.5Z"/><path d="M32 23v18M23 32h18"/><circle cx="32" cy="32" r="4.5"/></g></svg>';
+const APP_ICON='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#1d4ed8"/><rect x="29" y="30" width="6" height="22" rx="2" fill="#9a6a3c"/><g fill="#3cc463"><circle cx="32" cy="22" r="13"/><circle cx="20" cy="30" r="9"/><circle cx="44" cy="30" r="9"/></g><path d="M14 54c12-3 24-3 36 0" stroke="#f5b301" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+const AV_COLORS=[['#3b82f6','#1d4ed8'],['#22c55e','#15803d'],['#f59e0b','#c2410c'],['#a855f7','#6d28d9'],['#ec4899','#be185d'],['#06b6d4','#0e7490'],['#ef4444','#b91c1c'],['#14b8a6','#0f766e']];
+
+/* =========================================================
+   3. ETHIOPIAN CALENDAR
+   ========================================================= */
+const gToJdn=(y,m,d)=>{const a=Math.floor((14-m)/12),Y=y+4800-a,M=m+12*a-3;return d+Math.floor((153*M+2)/5)+365*Y+Math.floor(Y/4)-Math.floor(Y/100)+Math.floor(Y/400)-32045;};
+const jdnToG=j=>{const a=j+32044,b=Math.floor((4*a+3)/146097),c=a-Math.floor(146097*b/4),d=Math.floor((4*c+3)/1461),e=c-Math.floor(1461*d/4),m=Math.floor((5*e+2)/153);return [100*b+d-4800+Math.floor(m/10),m+3-12*Math.floor(m/10),e-Math.floor((153*m+2)/5)+1];};
+const ethToJdn=(y,m,d)=>1724220+365*(y-1)+Math.floor(y/4)+30*(m-1)+d;
+const jdnToEth=j=>{const r=(j-1723856)%1461,n=r%365+365*Math.floor(r/1460);return [4*Math.floor((j-1723856)/1461)+Math.floor(r/365)-Math.floor(r/1460),Math.floor(n/30)+1,n%30+1];};
+const z2=n=>String(n).padStart(2,'0');
+const isoFromJdn=j=>{const [y,m,d]=jdnToG(j);return y+'-'+z2(m)+'-'+z2(d);};
+const jdnFromIso=s=>{const [y,m,d]=s.split('-').map(Number);return gToJdn(y,m,d);};
+const todayIso=()=>{const d=new Date();return d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate());};
+const isoDay=off=>isoFromJdn(jdnFromIso(todayIso())+off);
+function ethFmt(iso){ if(!iso) return ''; const [y,m,d]=jdnToEth(jdnFromIso(iso)); const mn=ETH_MONTHS[lang][m-1]; return lang==='en'?`${mn} ${d}, ${y} ${t('ec')}`:`${mn} ${d}፣ ${y} ${t('ec')}`; }
+function gregFmt(iso,opt){ if(!iso) return ''; try{ return new Date(iso+'T12:00:00').toLocaleDateString(LOCALES[lang],opt||{year:'numeric',month:'short',day:'numeric'}); }catch(e){ return iso; } }
+
+/* =========================================================
+   4. SAMPLE DATA — lineage from founder Iyas
+   ========================================================= */
+function hash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(16);}
+const pwHash=(u,p)=>hash('lineage:'+u.toLowerCase()+':'+p);
+
+function sampleData(){
+  const M=(id,parentId,name,nameEn,gender,born,died,loc,locEn,phone,spouse,bdate)=>({id,parentId,name,nameEn,gender,born,died:died||null,deceased:!!died,loc,locEn,phone:phone||'',spouse:spouse||'',bdate:bdate||'',photo:''});
+  // Real lineage as provided by the family (ids kept stable; Mehari = p22)
+  const P=(o)=>Object.assign({parentId:null,nameEn:'',gender:'m',born:null,died:null,deceased:false,loc:'',locEn:'',birthPlace:'',phone:'',spouses:[],motherId:null,story:'',bdate:'',photo:''},o);
+  const members=[
+    P({id:'e01',name:'ኢዮአስ',nameEn:'Eyoas',deceased:true}),
+    P({id:'e02',parentId:'e01',name:'ቀሺ ገረንቻል',nameEn:'Qeshi Gerenchal',deceased:true}),
+    P({id:'e03',parentId:'e02',name:'ተማኑ',nameEn:'Temanu',deceased:true,
+       spouses:[{id:'w1',name:'',rel:'wife'},{id:'w2',name:'ሐዳስ',rel:'wife'},{id:'w3',name:'ዑማ',rel:'other'}]}),
+    P({id:'e04',parentId:'e02',name:'ወለገሪማ',nameEn:'Welegerima',deceased:true}),
+    P({id:'e05',parentId:'e02',name:'ካህሳ',nameEn:'Kahsa',deceased:true}),
+    P({id:'e06',parentId:'e02',name:'ተዕበ',nameEn:'Teebe',deceased:true}),
+    P({id:'e07',parentId:'e03',motherId:'w1',name:'ባህታ',nameEn:'Bahta'}),
+    P({id:'e08',parentId:'e03',motherId:'w1',name:'ተኽሉ',nameEn:'Teklu'}),
+    P({id:'e09',parentId:'e03',motherId:'w1',name:'ሓጎሳ',nameEn:'Hagosa'}),
+    P({id:'e10',parentId:'e03',motherId:'w2',name:'አሰፋ',nameEn:'Asefa'}),
+    P({id:'e11',parentId:'e03',motherId:'w2',name:'ብርሃነ',nameEn:'Berhane'}),
+    P({id:'e12',parentId:'e03',motherId:'w2',name:'ገብረስላሴ',nameEn:'Gebreselassie'}),
+    P({id:'e13',parentId:'e03',motherId:'w2',name:'ዘውዲቱ',nameEn:'Zewditu',gender:'f'}),
+    P({id:'e14',parentId:'e03',motherId:'w2',name:'ለተገብርኤል',nameEn:'Letegebriel',gender:'f'}),
+    P({id:'e15',parentId:'e03',motherId:'w2',name:'ህይወት',nameEn:'Hiwet',gender:'f'}),
+    P({id:'e16',parentId:'e03',motherId:'w3',name:'ተዕበ',nameEn:'Teebe',gender:'f'}),
+    P({id:'e17',parentId:'e10',name:'ጸጋይ',nameEn:'Tsegay'}),
+    P({id:'e18',parentId:'e10',name:'ጣዓመ',nameEn:'Taame',spouses:[{id:'w1',name:'ንግስቲ',rel:'wife'}]}),
+    P({id:'e19',parentId:'e10',name:'ለምለም',nameEn:'Lemlem',gender:'f'}),
+    P({id:'e20',parentId:'e10',name:'ህይወት',nameEn:'Hiwet',gender:'f'}),
+    P({id:'e21',parentId:'e10',name:'መሐሪት',nameEn:'Meharit',gender:'f',deceased:true,story:'በልጅነቷ ያረፈች።'}),
+    P({id:'e22',parentId:'e10',name:'ደስታ',nameEn:'Desta'}),
+    P({id:'e23',parentId:'e10',name:'ለታይ',nameEn:'Letay',gender:'f'}),
+    P({id:'e24',parentId:'e10',name:'ቅብአቱ',nameEn:'Kibatu',gender:'f'}),
+    P({id:'e25',parentId:'e10',name:'ወልዳይ',nameEn:'Woldai'}),
+    P({id:'p22',parentId:'e18',motherId:'w1',name:'መሐሪ',nameEn:'Mehari',spouses:[{id:'w1',name:'ፍሮይኒ',rel:'wife'}]}),
+    P({id:'e27',parentId:'e18',motherId:'w1',name:'ሐውልቲ',nameEn:'Hawelti'}),
+    P({id:'e28',parentId:'e18',motherId:'w1',name:'ዮናስ',nameEn:'Yonas'}),
+    P({id:'e29',parentId:'e18',motherId:'w1',name:'ፊሊሞን',nameEn:'Filimon'}),
+    P({id:'e30',parentId:'e18',motherId:'w1',name:'ነባይት',nameEn:'Nebait',gender:'f'}),
+    P({id:'e31',parentId:'p22',motherId:'w1',name:'ናታኔም',nameEn:'Natanem'}),
+    P({id:'e32',parentId:'p22',motherId:'w1',name:'ሎሚና',nameEn:'Lomina',gender:'f'})
+  ];
+  const now=Date.now(),H=3600e3;
+  const events=[
+    {id:'e1',type:'general',title:'የቤተሰብ ስብሰባ',date:isoDay(14),time:'16:00',loc:'',by:'መሐሪ ጣዓመ',phone:'',
+     msg:'ውድ የቤተሰብ አባላት፣ ቀጣዩ የቤተሰብ ስብሰባችን በዚህ ቀን ይካሄዳል። ሁላችሁም እንድትገኙ በአክብሮት እንጠይቃለን።',created:now-2*H,notified:null}
+  ];
+  const admins=[{u:'admin1',name:'መሐሪ ጣዓመ',h:pwHash('admin1','family123')},{u:'admin2',name:'ራሄል ዮሃንስ',h:pwHash('admin2','family234')},{u:'admin3',name:'ሄኖክ ፀጋይ',h:pwHash('admin3','family345')}];
+  return {version:2,members,events,admins,log:[]};
+}
+
+/* =========================================================
+   5. STORAGE (swap DB.load/save for Firebase later)
+   ========================================================= */
+const KEY='familyTree.v2';
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+const DB={
+  load(){try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(d&&Array.isArray(d.members))return d;}}catch(e){}return null;},
+  save(d){try{localStorage.setItem(KEY,JSON.stringify(d));return true;}catch(e){toast(t('storageErr'));return false;}}
+};
+let data=DB.load()||sampleData();
+['events','log'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=[];});
+function normalizeData(){ ['events','log'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=[];}); if(!Array.isArray(data.admins)||!data.admins.length) data.admins=sampleData().admins; if(!data.accounts||typeof data.accounts!=='object') data.accounts={}; }
+normalizeData();
+DB.save(data);
+
+let lang=ls.get('familyTree.lang'); if(!I18N[lang]) lang='am';
+const ui={screen:'home',param:null,mode:'branch',mq:'',mf:'all',evf:'all',exp:new Set(),ocol:new Set(),calMode:'eth',calSel:todayIso(),calY:0,calM:0,relA:'',relB:''};
+let byId={},navDepth=0,sheetOpen=false,formPhoto='',deferredInstall=null;
+
+/* =========================================================
+   6. HELPERS
+   ========================================================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function t(k,v,f){let s=(I18N[lang]&&I18N[lang][k]!=null)?I18N[lang][k]:(I18N.en[k]!=null?I18N.en[k]:k);if(v!=null)s=s.split('{n}').join(String(v));if(f!=null)s=s.split('{f}').join(String(f));return s;}
+const uid=p=>(p||'x')+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const isAdmin=()=>{ if(FB_MODE){ return fb.config&&fb.uid&&fb.config.adminUid===fb.uid?{u:'admin',name:(me()?dn(me()):'Admin')}:null; } const u=ss.get('admin');return u?(data.admins.find(a=>a.u===u)||null):null;};
+const __me=()=>me();
+const index=()=>{byId={};data.members.forEach(m=>{byId[m.id]=m; if(!Array.isArray(m.spouses)) m.spouses=m.spouse?[{id:'w1',name:m.spouse,rel:'wife'}]:[];});};
+const MOM_COLORS=['#22a447','#f59e0b','#8b5cf6','#ef4444','#06b6d4','#ec4899'];
+const spName=(sp,p)=>sp&&sp.name?sp.name:(p&&p.gender==='f'?t('unknownM'):t('unknownName'));
+const spTag=(sp,p)=>{const fem=p&&p.gender==='f'; return sp&&sp.rel==='other'?(fem?t('father'):t('mother')):(fem?t('husbandTag'):t('wifeTag'));};
+const otherParentLabel=p=>p&&p.gender==='f'?t('father'):t('mother');
+const spousesTitle=p=>p&&p.gender==='f'?t('husbands'):t('wives');
+const sortYear=(y,cal)=>y?(cal==='ec'?y+8:y):null;
+const yearTxt=(y,cal)=>y?(y+(cal==='ec'?' '+t('cal_ec'):'')):'';
+const isEditor=()=>FB_MODE&&!!fb.user&&fb.user.role==='editor'&&!isAdmin();
+const canEdit=()=>!!isAdmin()||isEditor();
+function motherOf(m){ const p=byId[m.parentId]; return p&&m.motherId?(p.spouses||[]).find(x=>x.id===m.motherId)||null:null; }
+function momColor(p,mid){ const i=(p.spouses||[]).findIndex(x=>x.id===mid); return i<0?'':MOM_COLORS[i%MOM_COLORS.length]; }
+const dn=m=>!m?'':(lang==='en'?(m.nameEn||m.name):(m.name||m.nameEn))||'?';
+const locOf=m=>lang==='en'?(m.locEn||m.loc||''):(m.loc||m.locEn||'');
+const kids=id=>{const arr=data.members.filter(m=>m.parentId===id),ord=arr.some(k=>k.order!=null);
+  return arr.map((k,i)=>[k,i]).sort((A,B)=>{const a=A[0],b=B[0];
+    if(ord) return (a.order!=null?a.order:1e6+A[1])-(b.order!=null?b.order:1e6+B[1]);
+    const ya=sortYear(a.born,a.bornCal),yb=sortYear(b.born,b.bornCal); if(ya&&yb&&ya!==yb) return ya-yb; return A[1]-B[1];}).map(x=>x[0]);};
+function chain(id){const out=[],seen=new Set();let m=byId[id];while(m&&!seen.has(m.id)){seen.add(m.id);out.unshift(m);m=byId[m.parentId];}return out;}
+const depth=id=>chain(id).length;
+const founderOf=id=>chain(id)[0];
+const mainFounder=()=>{const roots=data.members.filter(m=>!m.parentId||!byId[m.parentId]);roots.sort((a,b)=>descCount(b.id)-descCount(a.id));return roots[0];};
+function descCount(id){let n=0;const st=[id],seen=new Set();while(st.length){const c=st.pop();if(seen.has(c))continue;seen.add(c);kids(c).forEach(k=>{n++;st.push(k.id);});}return n;}
+function fullName(m){const c=chain(m.id);return c.slice(-3).reverse().map(dn).join(' ');}
+const telNum=p=>String(p||'').replace(/[^\d+]/g,'');
+const waNum=p=>{let d=String(p||'').replace(/\D/g,''); if(/^0\d{9}$/.test(d)) d='251'+d.slice(1); return d;};
+function contactBtns(m){ if(m.deceased||!m.phone) return ''; return `<div class="btnrow" style="margin-top:8px"><a class="btn green" href="https://wa.me/${waNum(m.phone)}" target="_blank" rel="noopener">💬 ${esc(t('waChat'))}</a><a class="btn light" href="sms:${telNum(m.phone)}">✉️ ${esc(t('smsOne'))}</a></div>`; }
+function initials(name){const p=String(name||'?').trim().split(/\s+/);return ((p[0]||'')[0]||'')+((p[1]||'')[0]||'');}
+function avatar(m,size,opts){
+  const st=`width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px`;
+  if(m.deceased&&!m.photo) return `<div class="av emb" style="${st}">${EMBLEM}</div>`;
+  const c=AV_COLORS[parseInt(hash(String(m.id||m.name)).slice(-4),16)%AV_COLORS.length];
+  const img=m.photo?`<img src="${esc(m.photo)}" alt="" loading="lazy" onerror="this.remove()">`:'';
+  return `<div class="av${m.deceased?' dec':''}" style="${st};background:linear-gradient(135deg,${c[0]},${c[1]})"><span>${esc(initials(opts&&opts.name||dn(m)).toUpperCase())}</span>${img}</div>`;
+}
+function callBtn(m,round){
+  if(m.deceased||!m.phone) return '';
+  return round?`<a class="call round" href="tel:${telNum(m.phone)}" aria-label="${esc(t('call'))}">${ic('phone')}</a>`
+              :`<a class="call" href="tel:${telNum(m.phone)}">${ic('phone')} ${esc(t('call'))}</a>`;
+}
+const kinWord=m=>m.gender==='f'?t('daughter'):t('son');
+const years=m=>m.deceased?`${yearTxt(m.born,m.bornCal)||'?'} – ${yearTxt(m.died,m.diedCal)||'?'}`:(m.born?yearTxt(m.born,m.bornCal):'');
+function matches(m,q){const l=[m.name,m.nameEn,m.loc,m.locEn,m.birthPlace,(m.spouses||[]).map(x=>x.name).join(' '),fullName(m)].join(' ').toLowerCase();return q.toLowerCase().split(/\s+/).filter(Boolean).every(x=>l.includes(x));}
+let tt;function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2600);}
+function ago(ts){const diff=(ts-Date.now())/1000,a=Math.abs(diff);try{const r=new Intl.RelativeTimeFormat(LOCALES[lang],{numeric:'auto'});if(a<3600)return r.format(Math.round(diff/60),'minute');if(a<86400)return r.format(Math.round(diff/3600),'hour');return r.format(Math.round(diff/86400),'day');}catch(e){return new Date(ts).toLocaleDateString();}}
+function addLog(key,name){const a=isAdmin();data.log.unshift({at:Date.now(),key,name,by:a?a.name:''});data.log=data.log.slice(0,30);}
+const header=(title,o={})=>`<header class="bar">${o.back===false?'<span class="hb-sp"></span>':`<button class="hb" data-back aria-label="back">${ic('back')}</button>`}<h1>${esc(title)}</h1>${o.right||'<span class="hb-sp"></span>'}</header>`;
+
+/* =========================================================
+   7. ROUTER
+   ========================================================= */
+const ROOT_OF={chat:'chat',room:'chat',home:'home',tree:'tree',members:'members',more:'more',profile:'members',rel:'home',cal:'home',ann:'home',admin:'more'};
+function go(screen,param){ ui.screen=screen; ui.param=param==null?null:param; navDepth++; try{history.pushState({s:screen,p:ui.param},'');}catch(e){} render(); window.scrollTo(0,0); }
+function goBack(){ if(navDepth>0){ history.back(); } else { ui.screen='home'; ui.param=null; render(); } }
+window.addEventListener('popstate',e=>{
+  if(sheetOpen){ closeSheet(true); return; }
+  const st=e.state||{s:'home',p:null}; navDepth=Math.max(0,navDepth-1);
+  ui.screen=st.s||'home'; ui.param=st.p==null?null:st.p; render();
+});
+
+/* =========================================================
+   8. SCREENS
+   ========================================================= */
+const SCREENS={chat:scrChat,room:scrRoom,home:scrHome,tree:scrTree,members:scrMembers,more:scrMore,profile:scrProfile,rel:scrRel,cal:scrCal,ann:scrAnn,admin:scrAdmin};
+
+function render(){
+  index();
+  document.documentElement.lang=lang; document.title=t('appTitle');
+  if(FB_MODE&&fb.status!=='ok'){ document.body.classList.add('gate'); $('#view').innerHTML=gateHTML(); $('#nav').innerHTML=''; enhancePickers($('#view')); return; }
+  document.body.classList.remove('gate');
+  if(!SCREENS[ui.screen]) ui.screen='home';
+  $('#view').innerHTML=`<div class="fade">${SCREENS[ui.screen]()}</div>`;
+  renderNav();
+  document.body.classList.toggle('inroom',ui.screen==='room');
+  if(ui.screen==='room'){ chat.force=true; requestAnimationFrame(()=>{scrollBottom();markSeen(ui.param);}); }
+  if(ui.screen==='tree'&&ui.mode==='branch'){ requestAnimationFrame(drawBranches); const cb=document.querySelector('.crumbs'); if(cb) cb.scrollLeft=cb.scrollWidth; }
+  if(ui.screen==='members') renderMemberList();
+  enhancePickers(document.getElementById('view'));
+}
+
+function renderNav(){
+  const root=ROOT_OF[ui.screen],tu=totalUnread(),ab=FB_MODE&&isAdmin()?fb.requests.length+fb.proposals.length:0;
+  $('#nav').innerHTML=[['home','home','navHome'],['tree','tree','navTree'],['chat','chat','navChat'],['members','users','navMembers'],['more','menu','navMore']]
+    .map(([s,i,k])=>`<button data-nav="${s}" class="${root===s?'on':''}">${ic(i)}<span>${esc(t(k))}</span>${s==='chat'&&tu?`<span class="nb">${tu}</span>`:''}${s==='more'&&ab?`<span class="nb">${ab}</span>`:''}</button>`).join('');
+}
+/* ----- Home ----- */
+function upcomingItems(){
+  const today=todayIso(),tj=jdnFromIso(today),items=[];
+  data.events.filter(e=>e.date>=today).forEach(e=>items.push({j:jdnFromIso(e.date),icon:TYPE_ICON[e.type],title:e.title||t('ev_'+e.type),date:e.date,go:'ann'}));
+  const ty=+today.slice(0,4);
+  data.members.filter(m=>!m.deceased&&/^\d{4}-\d\d-\d\d$/.test(m.bdate||'')).forEach(m=>{
+    let iso=ty+m.bdate.slice(4); if(iso<today) iso=(ty+1)+m.bdate.slice(4);
+    const j=jdnFromIso(iso); if(j-tj<=45) items.push({j,icon:'🎂',title:t('birthdayOf',dn(m)),date:iso,go:'profile',p:m.id});
+  });
+  return items.sort((a,b)=>a.j-b.j);
+}
+function upRow(it){
+  const tj=jdnFromIso(todayIso());
+  return `<button class="uprow" data-go="${it.go}"${it.p?` data-p="${it.p}"`:''}><span class="ui">${it.icon}</span><span class="ut"><b>${esc(it.title)}</b><small>${it.j===tj?esc(t('today'))+' · ':''}${esc(ethFmt(it.date))} · ${esc(gregFmt(it.date))}</small></span><span class="chev">›</span></button>`;
+}
+function scrHome(){
+  const a=isAdmin(),up=upcomingItems(),soon=up.filter(x=>x.j-jdnFromIso(todayIso())<=7).length;
+  const mm=FB_MODE?__me():null; const me=a?{id:a.u,name:a.name}:mm?{id:mm.id,name:dn(mm)}:{id:'guest',name:'?'}; const named=a||mm;
+  return `<div class="homehead"><div class="hrow">${named?avatar(me,50,{name:me.name}):`<div class="av" style="width:50px;height:50px;background:rgba(255,255,255,.2)">${ic('user')}</div>`}
+    <div class="who"><div class="hello">${esc(t('hello'))}${named?'፣ '+esc(me.name.split(' ')[0]):''}</div><div class="role">${esc(a?t('roleAdmin'):isEditor()?t('roleEditor'):t('guest'))}</div></div>
+    <select class="minilang" data-lang aria-label="${esc(t('language'))}">${LANGS.map(l=>`<option value="${l[0]}"${l[0]===lang?' selected':''}>${l[3]}</option>`).join('')}</select>
+    <button class="bell" data-go="ann" aria-label="${esc(t('tileAnn'))}">${ic('bell')}${soon?`<b>${soon}</b>`:''}</button></div>
+    <div class="quote">${esc(t('quote'))}</div></div>
+  <div class="tiles">
+    <button class="tile" data-go="tree">${TILE_SVG.tree}${esc(t('tileTree'))}</button>
+    <button class="tile" data-go="rel">${TILE_SVG.rel}${esc(t('tileRel'))}</button>
+    <button class="tile" data-go="cal">${TILE_SVG.cal}${esc(t('tileCal'))}</button>
+    <button class="tile" data-go="ann">${TILE_SVG.ann}${esc(t('tileAnn'))}</button>
+    <button class="tile" data-go="ann" data-p="mourn">${TILE_SVG.mem}${esc(t('tileMem'))}</button>
+    <button class="tile" data-go="members" data-p="living">${TILE_SVG.phone}${esc(t('tileContacts'))}</button>
+  </div>${chatBanner()}
+  <div class="sect"><div class="secthead"><h3>${esc(t('upcoming'))}</h3><button class="linkbtn" data-go="cal">${esc(t('seeAll'))} ›</button></div>
+    ${up.length?up.slice(0,4).map(upRow).join(''):`<div class="empty">${esc(t('noUpcoming'))}</div>`}</div>`;
+}
+
+/* ----- Tree ----- */
+function scrTree(){
+  const right=`<button class="hb" data-act="treesearch" aria-label="${esc(t('findInTree'))}">${ic('search')}</button>`;
+  let body;
+  if(ui.mode==='all'){
+    const roots=data.members.filter(m=>!m.parentId||!byId[m.parentId]);
+    body=`<div class="owrap"><ul class="otree">${roots.map(oNode).join('')}</ul></div>`;
+  }else{
+    const f=byId[ui.param]||mainFounder();
+    if(!f) body=`<div class="empty">${esc(t('noResults'))}</div>`;
+    else{
+      const ch=chain(f.id),par=byId[f.parentId],allKs=kids(f.id),d=ch.length,sps=f.spouses||[];
+      if(ui.momFor!==f.id){ui.momFor=f.id;ui.mom='all';}
+      const multi=sps.length>1;
+      const ks=multi&&ui.mom!=='all'?allKs.filter(k=>(k.motherId||'')===(ui.mom==='none'?'':ui.mom)):allKs;
+      const noMom=allKs.filter(k=>!k.motherId||!sps.some(x=>x.id===k.motherId)).length;
+      const momChips=multi?`<div class="chips momchips"><button class="chip${ui.mom==='all'?' on':''}" data-mom="all">${esc(t('allKids'))} (${allKs.length})</button>${sps.map((x,i)=>`<button class="chip${ui.mom===x.id?' on':''}" data-mom="${esc(x.id)}"><i class="dot" style="background:${MOM_COLORS[i%MOM_COLORS.length]}"></i>${esc(t('bornOf',spName(x,f)))} (${allKs.filter(k=>k.motherId===x.id).length})</button>`).join('')}${noMom?`<button class="chip${ui.mom==='none'?' on':''}" data-mom="none">? (${noMom})</button>`:''}</div>`:'';
+      const crumbs=ch.map((m,i)=>`${i?'<span class="crumbsep">›</span>':''}<button class="crumb${m.id===f.id?' on':''}" data-go="tree" data-p="${m.id}">${i===0?'👑 ':''}${esc(dn(m))}</button>`).join('');
+      const n=ks.length,size=n<=2?78:n===3?70:n===4?60:58;
+      let rows=[];
+      if(n<=4) rows=[ks]; else { const a=Math.min(4,Math.ceil((n+1)/2)); let i=0,big=true; while(i<n){const c=big?a:a-1; rows.push(ks.slice(i,i+c)); i+=c; big=!big;} }
+      const kidNode=k=>{const c=kids(k.id).length,mc=multi?momColor(f,k.motherId):'';return `<button class="node" data-${c?'drill':'open'}="${k.id}"><span class="avw"${mc?` style="border-radius:50%;box-shadow:0 0 0 4px ${mc}"`:''}>${avatar(k,size)}${c?`<span class="cnt">${c}</span>`:''}</span><span class="label">${esc(dn(k))}<small>${esc(c?t('childrenN',c):kinWord(k))}</small></span></button>`;};
+      body=`<div class="crumbs">${crumbs}</div>${momChips}
+      <div class="tcanvas" id="tcanvas" style="--w:${(100/(n<=4?Math.max(n,1):(rows[0].length+1))).toFixed(3)}%"><svg id="branches"></svg><div class="layer">
+        ${par?`<button class="upbtn" data-go="tree" data-p="${par.id}">⬆ ${esc(t('upTo',dn(par)))}</button>`:''}
+        <div class="focusrow">
+          <button class="node focus" data-open="${f.id}">${avatar(f,104)}<span class="label">${esc(dn(f))}<small>${esc(d===1?t('founder'):t('genN',d))}</small></span></button>
+          ${sps.map((x,i)=>`<button class="node spouse" data-mom="${multi?esc(x.id):'all'}"><span class="avw"${multi?` style="border-radius:50%;box-shadow:0 0 0 4px ${MOM_COLORS[i%MOM_COLORS.length]}"`:''}>${avatar({id:f.id+x.id,name:spName(x,f),deceased:false},sps.length>2?52:sps.length>1?60:72,{name:x.name||'?'})}</span><span class="label">${esc(spName(x,f))}<small>${esc(spTag(x,f))}</small></span></button>`).join('')}
+        </div>
+        ${n?rows.map(r=>`<div class="krow">${r.map(kidNode).join('')}</div>`).join(''):`<div class="nokids">🌱 ${esc(t('noChildren'))}</div>`}
+        <p class="hint">${esc(t('tapHint'))}</p></div></div>`;
+    }
+  }
+  return header(t('treeTitle'),{back:false,right})+`<div class="pad"><div class="seg"><button data-mode="branch" class="${ui.mode==='branch'?'on':''}">🌳 ${esc(t('viewBranch'))}</button><button data-mode="all" class="${ui.mode==='all'?'on':''}">☰ ${esc(t('viewAll'))}</button></div>${body}</div>`;
+}
+function oNode(m){
+  const ks=kids(m.id),col=ui.ocol.has(m.id);
+  return `<li><div class="orow">${avatar(m,40)}<button class="on" data-open="${m.id}"><b>${esc(dn(m))}</b><small>${esc(t('genN',depth(m.id)))}${locOf(m)?' · '+esc(locOf(m)):''}</small></button>${ks.length?`<button class="otog" data-ocol="${m.id}">${col?'▸':'▾'} ${ks.length}</button>`:''}</div>${ks.length&&!col?`<ul>${ks.map(oNode).join('')}</ul>`:''}</li>`;
+}
+function drawBranches(){
+  const c=document.getElementById('tcanvas'),svg=document.getElementById('branches'); if(!c||!svg) return;
+  const cr=c.getBoundingClientRect(); svg.setAttribute('width',cr.width); svg.setAttribute('height',cr.height); svg.setAttribute('viewBox',`0 0 ${cr.width} ${cr.height}`);
+  const f=c.querySelector('.node.focus .av'),ka=[...c.querySelectorAll('.krow .node .av')];
+  const defs=`<defs><linearGradient id="bark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5c3a1e"/><stop offset=".5" stop-color="#8f5f33"/><stop offset="1" stop-color="#5c3a1e"/></linearGradient><linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4e2a"/><stop offset="1" stop-color="#4f8f2f"/></linearGradient></defs>`;
+  if(!f){svg.innerHTML='';return;}
+  const fr=f.getBoundingClientRect(),px=fr.left+fr.width/2-cr.left,py=fr.bottom-cr.top-6;
+  const leaf=(x,y,a,s,col)=>`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${a.toFixed(1)}) scale(${s})"><path d="M0,0 C5,-7 15,-7 20,0 C15,7 5,7 0,0Z" fill="${col}"/><path d="M1,0 H17" stroke="#ffffff" stroke-opacity=".45" stroke-width="1"/></g>`;
+  let out=defs;
+  const crown=[[-38,-30,-150],[38,-30,-30],[-52,-4,170],[52,-4,10],[-30,-48,-120],[30,-48,-60]].map((p,i)=>leaf(px+p[0],fr.top-cr.top+fr.height/2+p[1],p[2],1.25,i%2?'#43b85c':'#2fa84f')).join('');
+  if(!ka.length){ out+=crown+`<path d="M${px-9},${py} L${px+9},${py} L${px+6},${py+60} L${px-6},${py+60}Z" fill="url(#bark)"/>`+leaf(px+4,py+40,-20,1,'#4caf50')+leaf(px-4,py+48,200,1,'#2fa84f'); svg.innerHTML=out; return; }
+  const top0=Math.min(...ka.map(a=>a.getBoundingClientRect().top))-cr.top,jy=py+(top0-py)*.42;
+  out+=crown+`<path d="M${px-11},${py} C${px-8},${(py+jy)/2} ${px-9},${jy-6} ${px-7},${jy+4} L${px+7},${jy+4} C${px+9},${jy-6} ${px+8},${(py+jy)/2} ${px+11},${py}Z" fill="url(#bark)"/>`;
+  const bez=(p0,p1,p2,p3,tt)=>{const u=1-tt;return [u*u*u*p0[0]+3*u*u*tt*p1[0]+3*u*tt*tt*p2[0]+tt*tt*tt*p3[0],u*u*u*p0[1]+3*u*u*tt*p1[1]+3*u*tt*tt*p2[1]+tt*tt*tt*p3[1]];};
+  const der=(p0,p1,p2,p3,tt)=>{const u=1-tt;return [3*u*u*(p1[0]-p0[0])+6*u*tt*(p2[0]-p1[0])+3*tt*tt*(p3[0]-p2[0]),3*u*u*(p1[1]-p0[1])+6*u*tt*(p2[1]-p1[1])+3*tt*tt*(p3[1]-p2[1])];};
+  let paths='',leaves='';
+  ka.forEach((a,i)=>{
+    const r=a.getBoundingClientRect(),kx=r.left+r.width/2-cr.left,ky=r.top-cr.top+6;
+    const p0=[px,jy],p1=[px,jy+(ky-jy)*.35],p2=[kx,jy+Math.min(40,(ky-jy)*.25)],p3=[kx,ky];
+    const d=`M${p0[0]},${p0[1]} C${p1[0]},${p1[1]} ${p2[0]},${p2[1]} ${p3[0]},${p3[1]}`;
+    paths+=`<path d="${d}" stroke="#4a2f17" stroke-opacity=".25" stroke-width="10" fill="none" stroke-linecap="round"/><path d="${d}" stroke="url(#br)" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+    [.3,.55,.8].forEach((tt,j)=>{const p=bez(p0,p1,p2,p3,tt),dv=der(p0,p1,p2,p3,tt),ang=Math.atan2(dv[1],dv[0])*180/Math.PI,side=(i+j)%2?1:-1;leaves+=leaf(p[0],p[1],ang+side*55,.9,j%2?'#43b85c':'#2e9e4b');});
+  });
+  svg.innerHTML=out+paths+leaves;
+}
+
+/* ----- Members ----- */
+function scrMembers(){
+  if(ui.param==='living'){ui.mf='living';ui.param=null;}
+  return header(t('navMembers'),{back:false})+`<div class="pad">
+    <div class="search">${ic('search')}<input id="mq" type="search" placeholder="${esc(t('searchPh'))}" value="${esc(ui.mq)}" autocomplete="off"></div>
+    <div class="chips">${[['all','all'],['living','living'],['dec','deceasedF']].map(([k,l])=>`<button class="chip${ui.mf===k?' on':''}" data-mf="${k}">${esc(t(l))}</button>`).join('')}</div>
+    <div class="chips">${[['alpha','sortAlpha'],['gen','sortGen'],['place','sortPlace']].map(([k,l])=>`<button class="chip${(ui.msort||'alpha')===k?' on':''}" data-msort="${k}">↕ ${esc(t(l))}</button>`).join('')}</div>
+    <div id="mlist"></div></div>`;
+}
+function renderMemberList(){
+  const el=document.getElementById('mlist'); if(!el) return;
+  let list=data.members.slice();
+  if(ui.mf==='living') list=list.filter(m=>!m.deceased); else if(ui.mf==='dec') list=list.filter(m=>m.deceased);
+  if(ui.mq.trim()) list=list.filter(m=>matches(m,ui.mq.trim()));
+  const so=ui.msort||'alpha',an=(a,b)=>fullName(a).localeCompare(fullName(b),'am');
+  list.sort(so==='gen'?(a,b)=>depth(a.id)-depth(b.id)||an(a,b):so==='place'?(a,b)=>(locOf(a)||'~').localeCompare(locOf(b)||'~','am')||an(a,b):an);
+  el.innerHTML=list.length?list.map(m=>`<div class="mrow" data-open="${m.id}" role="button" tabindex="0">${avatar(m,52)}<div class="mi"><b>${esc(fullName(m))}</b><small>${esc(t('genN',depth(m.id)))}${locOf(m)?' · '+esc(locOf(m)):''}${m.deceased?' · ✝':''}</small></div>${callBtn(m,true)}</div>`).join(''):`<div class="empty">${esc(t('noResults'))}</div>`;
+}
+
+/* ----- Profile ----- */
+function scrProfile(){
+  const m=byId[ui.param]; if(!m) return header(t('profile'))+`<div class="pad"><div class="empty">${esc(t('noResults'))}</div></div>`;
+  const a=canEdit(),ch=chain(m.id),d=ch.length,f=ch[0],par=byId[m.parentId],ks=kids(m.id);
+  const right=a?`<button class="hb" data-edit="${m.id}" aria-label="${esc(t('edit'))}">${ic('edit')}</button>`:'';
+  const alt=lang==='en'?m.name:m.nameEn;
+  const fact=(i,l,v)=>v?`<div class="fact">${ic(i)}<span>${esc(l)}</span><b>${esc(v)}</b></div>`:'';
+  return header(t('profile'),{right})+`<div class="pad">
+   <div class="card"><div class="phead">${avatar(m,116)}<h2 class="pname">${esc(fullName(m))}</h2>${alt?`<div class="palt">${esc(alt)}</div>`:''}
+     <div class="pbadges"><span class="badge">${esc(d===1?t('founder'):t('genN',d))}</span>${d>1?`<span class="badge g">${esc(kinWord(m))}</span>`:''}${m.deceased?`<span class="rip">✝ ${esc(t('deceased'))}</span>`:''}</div>
+     ${!m.deceased&&m.phone?`<a class="call big" href="tel:${telNum(m.phone)}">${ic('phone')} ${esc(t('call'))} · <span dir="ltr">${esc(m.phone)}</span></a>`:''}${contactBtns(m)}</div>
+     <div class="facts">${fact('pin',t('location'),locOf(m))}${fact('cal',t('born'),yearTxt(m.born,m.bornCal))}${m.deceased?fact('cal',t('died'),yearTxt(m.died,m.diedCal)):''}${fact('cake',t('birthday'),m.bdate&&!m.deceased?ethFmt(m.bdate):'')}${fact('pin',t('birthPlace'),m.birthPlace)}${par?fact('user',t('parent'),dn(par)):''}${motherOf(m)?fact('heart',otherParentLabel(par),spName(motherOf(m),par)):''}</div></div>
+   ${(m.spouses||[]).length?`<div class="card"><h3>💍 ${esc(spousesTitle(m))} (${m.spouses.length})</h3>${m.spouses.map((x,i)=>`<div class="arow"><span class="dot" style="background:${MOM_COLORS[i%MOM_COLORS.length]};width:14px;height:14px"></span><div class="ai"><b>${esc(spName(x,m))}</b><br><small>${esc(spTag(x,m))} · ${esc(t('childrenN',ks.filter(k=>k.motherId===x.id).length))}</small></div></div>`).join('')}</div>`:''}
+   ${m.story?`<div class="card"><h3>📜 ${esc(t('storyL'))}</h3><div class="story">${esc(m.story)}</div></div>`:''}
+   ${d>1?`<div class="card"><h3>🌳 ${esc(t('lineageUp',dn(m),dn(f)))}</h3><div class="lineage">${ch.map((x,i)=>`<button class="lstep${x.id===m.id?' me':''}" data-open="${x.id}">${avatar(x,44)}<span class="lbox"><b>${esc(dn(x))}</b><small>${esc(i===0?t('founder'):t('genN',i+1))}</small></span></button>`).join('')}</div>
+     <p class="muted sm" style="margin:8px 0 0">${esc(t('fromFounder',d-1,dn(f)))}</p></div>`:''}
+   ${ks.length?`<div class="card"><h3>${esc(t('children'))} (${ks.length})</h3>${(()=>{const chip=k=>`<button class="kchip" data-open="${k.id}">${avatar(k,38)}<span>${esc(dn(k))}</span></button>`;const sp=m.spouses||[];
+      if(sp.length<2) return `<div class="kidchips">${ks.map(chip).join('')}</div>`;
+      let h='';sp.forEach((x,i)=>{const g=ks.filter(k=>k.motherId===x.id);if(g.length)h+=`<div class="kgroup"><span class="dot" style="background:${MOM_COLORS[i%MOM_COLORS.length]}"></span>${esc(t('bornOf',spName(x,m)))}</div><div class="kidchips">${g.map(chip).join('')}</div>`;});
+      const rest=ks.filter(k=>!sp.some(x=>x.id===k.motherId));if(rest.length)h+=`<div class="kgroup">?</div><div class="kidchips">${rest.map(chip).join('')}</div>`;return h;})()}</div>`:''}
+   ${!m.deceased&&!(me()&&me().id===m.id)?`<button class="btn green block" data-dm="${m.id}" style="margin-bottom:8px">${ic('chat')} ${esc(t('sendMsg'))}</button>`:''}
+   <div class="btnrow"><button class="btn light" data-go="tree" data-p="${ks.length?m.id:(par?par.id:m.id)}">🌳 ${esc(t('showInTree'))}</button><button class="btn light" data-rel="${m.id}">${ic('link')} ${esc(t('findRel'))}</button></div>
+   ${a?`<div class="btnrow" style="margin-top:8px"><button class="btn primary" data-addchild="${m.id}">${ic('plus')} ${esc(t('addChild'))}</button><button class="btn light" data-bulk="${m.id}">👨‍👩‍👧 ${esc(t('bulkAdd'))}</button></div><div class="btnrow" style="margin-top:8px">${ks.length>1?`<button class="btn ghost" data-reorder="${m.id}">↕ ${esc(t('reorder'))}</button>`:''}<button class="btn danger" data-del="${m.id}">${ic('trash')} ${esc(t('delete'))}</button></div>`:`<p class="muted sm" style="text-align:center;margin-top:14px">🔒 ${esc(t('viewOnly'))}</p>`}
+  </div>`;
+}
+
+/* ----- Relationship ----- */
+function personOptions(sel){
+  const list=data.members.slice().sort((a,b)=>depth(a.id)-depth(b.id)||dn(a).localeCompare(dn(b)));
+  return `<option value="">${esc(t('choose'))}</option>`+list.map(m=>`<option value="${m.id}"${m.id===sel?' selected':''}>${esc(fullName(m))} · ${esc(t('genN',depth(m.id)))}</option>`).join('');
+}
+function scrRel(){
+  return header(t('relTitle'))+`<div class="pad"><div class="card"><p class="muted" style="margin-top:0">${esc(t('relIntro'))}</p>
+    <div class="field"><label for="relA">🔵 ${esc(t('personA'))}</label><select id="relA" data-pick>${personOptions(ui.relA)}</select></div>
+    <div class="swap"><button data-act="swap" aria-label="swap">⇅</button></div>
+    <div class="field"><label for="relB">🟢 ${esc(t('personB'))}</label><select id="relB" data-pick>${personOptions(ui.relB)}</select></div></div>
+    <div id="relOut">${relResult()}</div></div>`;
+}
+function ancWord(n,g){
+  if(lang==='am'){ if(n===1) return g==='f'?'እናት':'አባት'; if(n===2) return 'አያት'; if(n===3) return 'ቅድመ አያት'; if(n===4) return 'ቅም አያት'; return `በ${n}ኛ ትውልድ ቅድመ አያት`; }
+  if(lang==='ti'){ if(n===1) return g==='f'?'ኣደ':'ኣቦ'; if(n===2) return g==='f'?'ዓባይ':'ኣቦሓጎ'; return `ብ${n}ይ ወለዶ ${g==='f'?'ዓባይ':'ኣቦሓጎ'}`; }
+  const b=g==='f'?'mother':'father'; if(n===1) return b; if(n===2) return 'grand'+b; if(n===3) return 'great-grand'+b; return `${n-2}× great-grand${b}`;
+}
+function relSentence(A,B,L,da,db){
+  const a=dn(A),b=dn(B),l=dn(L);
+  if(da===0||db===0){ const [X,Y,n]=da===0?[A,B,db]:[B,A,da]; const x=dn(X),y=dn(Y),w=ancWord(n,X.gender);
+    return lang==='am'?`${x} የ${y} ${w} ናቸው።`:lang==='ti'?`${x} ${w} ${y} ${X.gender==='f'?'እያ':'እዩ'}።`:`${x} is the ${w} of ${y}.`; }
+  if(da===1&&db===1){ const ff=A.gender==='f'&&B.gender==='f',mm=A.gender!=='f'&&B.gender!=='f';
+    const half=A.motherId&&B.motherId&&A.motherId!==B.motherId, viaF=L.gender!=='f';
+    if(lang==='am') return `${a} እና ${b} ${half?(viaF?'በአባት ':'በእናት '):''}${mm?'ወንድማማቾች':ff?'እህትማማቾች':'ወንድምና እህት'} ናቸው።`;
+    if(lang==='ti') return `${a}ን ${b}ን ${half?(viaF?'ብኣቦ ':'ብኣደ '):''}${ff?'ኣሓት':'ኣሕዋት'} እዮም።`;
+    return `${a} and ${b} are ${half?'half-':''}${mm?'brothers':ff?'sisters':'siblings'}${half?(viaF?' (same father)':' (same mother)'):''}.`; }
+  if(lang!=='ti'&&((da===1&&db===2)||(da===2&&db===1))){ const [X,Y]=da===1?[A,B]:[B,A];
+    return lang==='am'?`${dn(X)} የ${dn(Y)} ${X.gender==='f'?'አክስት':'አጎት'} ናቸው።`:`${dn(X)} is ${dn(Y)}'s ${X.gender==='f'?'aunt':'uncle'}.`; }
+  if(lang!=='ti'&&da===2&&db===2) return lang==='am'?`${a} እና ${b} የአጎትና የአክስት ልጆች ናቸው።`:`${a} and ${b} are first cousins.`;
+  if(lang==='am') return `${a} እና ${b} ሁለቱም የ${l} ዘሮች ናቸው። ${a} ከ${l} በ${da} ትውልድ፣ ${b} በ${db} ትውልድ ይርቃሉ።`;
+  if(lang==='ti') return `${a}ን ${b}ን ክልቲኦም ዘርኢ ${l} እዮም። ${a} ካብ ${l} ብ${da} ወለዶ፡ ${b} ብ${db} ወለዶ ይርሕቁ።`;
+  const deg=Math.min(da,db)-1,rem=Math.abs(da-db),ord=['','first','second','third','fourth','fifth','sixth','seventh'][deg]||deg+'th';
+  return `${a} and ${b} both descend from ${l}: ${a} is ${da} generations down, ${b} is ${db}. They are ${ord} cousins${rem?`, ${rem}× removed`:''}.`;
+}
+function relResult(){
+  const A=byId[ui.relA],B=byId[ui.relB];
+  if(!A||!B) return `<div class="empty">🔗 ${esc(t('relPick'))}</div>`;
+  if(A.id===B.id) return `<div class="empty">${esc(t('samePerson'))}</div>`;
+  const ca=chain(A.id),cb=chain(B.id); let k=-1;
+  for(let i=0;i<Math.min(ca.length,cb.length);i++){ if(ca[i].id===cb[i].id) k=i; else break; }
+  if(k<0) return `<div class="empty">${esc(t('noCommon'))}</div>`;
+  const L=ca[k],da=ca.length-1-k,db=cb.length-1-k,ra=ca.slice(k+1),rb=cb.slice(k+1);
+  const item=(m,end)=>`<div class="vline"></div><button class="ritem${end?' '+end:''}" data-open="${m.id}">${avatar(m,38)}<span><b>${esc(dn(m))}</b><small>${esc(t('genN',depth(m.id)))}</small></span></button>`;
+  const col=(arr,end)=>`<div class="rcol">${arr.map((m,i)=>item(m,i===arr.length-1?end:'')).join('')}</div>`;
+  const two=ra.length&&rb.length;
+  return `<div class="reltext">🔗 ${esc(relSentence(A,B,L,da,db))}</div>
+   <div class="relviz"><div class="lca" data-open="${L.id}"><small>👑 ${esc(t('commonAnc'))}</small>${avatar(L,56)}<b>${esc(dn(L))}</b></div>
+   ${two?`<div class="vline"></div><div class="relcols two">${col(ra,'endA')}${col(rb,'endB')}</div>`:`<div class="relcols">${col(ra.length?ra:rb,ra.length?'endA':'endB')}</div>`}</div>`;
+}
+
+/* ----- Calendar ----- */
+function scrCal(){
+  const today=todayIso(),tj=jdnFromIso(today);
+  if(!ui.calY){ if(ui.calMode==='eth'){const e=jdnToEth(tj);ui.calY=e[0];ui.calM=e[1];}else{ui.calY=+today.slice(0,4);ui.calM=+today.slice(5,7);} }
+  let j0,days,title;
+  if(ui.calMode==='eth'){ j0=ethToJdn(ui.calY,ui.calM,1); days=ui.calM<13?30:(ui.calY%4===3?6:5); title=`${ETH_MONTHS[lang][ui.calM-1]} ${ui.calY}`; }
+  else{ j0=gToJdn(ui.calY,ui.calM,1); days=gToJdn(ui.calM===12?ui.calY+1:ui.calY,ui.calM===12?1:ui.calM+1,1)-j0; title=gregFmt(`${ui.calY}-${z2(ui.calM)}-15`,{month:'long',year:'numeric'}); }
+  const evMap={}; data.events.forEach(e=>{(evMap[e.date]=evMap[e.date]||[]).push(e);});
+  const bMap={}; data.members.filter(m=>!m.deceased&&/^\d{4}-\d\d-\d\d$/.test(m.bdate||'')).forEach(m=>{const k=m.bdate.slice(5);(bMap[k]=bMap[k]||[]).push(m);});
+  let cells=WD[lang].map(w=>`<div class="wd">${w}</div>`).join('');
+  const first=(j0+1)%7; for(let i=0;i<first;i++) cells+='<div class="cday blank"></div>';
+  for(let d=1;d<=days;d++){
+    const j=j0+d-1,iso=isoFromJdn(j),sub=ui.calMode==='eth'?jdnToG(j)[2]:jdnToEth(j)[2];
+    const ev=evMap[iso]||[],bd=bMap[iso.slice(5)]||[];
+    cells+=`<button class="cday${j===tj?' today':''}${iso===ui.calSel?' sel':''}" data-day="${iso}"><b>${d}</b><small>${sub}</small>${ev.length||bd.length?`<span class="dots">${ev.length?'<i></i>':''}${bd.length?'<i class="b"></i>':''}</span>`:''}</button>`;
+  }
+  const sel=ui.calSel,sev=evMap[sel]||[],sbd=bMap[sel.slice(5)]||[];
+  const list=sev.map(e=>`<button class="uprow" data-go="ann"><span class="ui">${TYPE_ICON[e.type]}</span><span class="ut"><b>${esc(e.title||t('ev_'+e.type))}</b><small>${e.time?esc(e.time)+' · ':''}${esc(e.loc||'')}</small></span><span class="chev">›</span></button>`).join('')
+    +sbd.map(m=>`<button class="uprow" data-go="profile" data-p="${m.id}"><span class="ui">🎂</span><span class="ut"><b>${esc(t('birthdayOf',dn(m)))}</b><small>${esc(fullName(m))}</small></span><span class="chev">›</span></button>`).join('');
+  return header(t('calTitle'))+`<div class="pad"><div class="seg"><button data-cal="eth" class="${ui.calMode==='eth'?'on':''}">${esc(t('ethiopian'))}</button><button data-cal="greg" class="${ui.calMode==='greg'?'on':''}">${esc(t('gregorian'))}</button></div>
+   <div class="card"><div class="calnav"><button data-calnav="-1" aria-label="prev">‹</button><h2>${esc(title)}</h2><button data-calnav="1" aria-label="next">›</button></div><div class="calgrid">${cells}</div></div>
+   <div class="secthead"><h3>${esc(ethFmt(sel))}</h3><small class="muted">${esc(gregFmt(sel,{weekday:'short',year:'numeric',month:'short',day:'numeric'}))}</small></div>
+   ${list||`<div class="empty">${esc(t('nothingDay'))}</div>`}</div>`;
+}
+
+/* ----- Announcements ----- */
+const recipients=()=>data.members.filter(m=>!m.deceased&&m.phone);
+function evText(e){return `${TYPE_ICON[e.type]} ${e.title||t('ev_'+e.type)}\n🗓 ${ethFmt(e.date)}${e.time?' · '+e.time:''}${e.loc?'\n📍 '+e.loc:''}\n\n${e.msg}\n— ${e.by}`;}
+function smsHref(e){const nums=recipients().map(m=>telNum(m.phone)).join(',');const body=`${TYPE_ICON[e.type]} ${e.title||t('ev_'+e.type)} — ${ethFmt(e.date)}${e.time?' '+e.time:''}${e.loc?' · '+e.loc:''}\n${e.msg}\n— ${e.by}`;return 'sms:'+nums+'?body='+encodeURIComponent(body);}
+function annCard(e){
+  const open=ui.exp.has(e.id),cls=MOURN.has(e.type)?'mourn':e.type==='general'?'general':'';
+  return `<article class="ann ${cls}" id="ev-${esc(e.id)}"><div class="ahead"><span class="aicon">${TYPE_ICON[e.type]||'📢'}</span><div class="who"><b>${esc(e.by)}</b><small>${esc(ago(e.created))}</small></div><span class="atype">${esc(t('ev_'+e.type))}</span></div>
+   <h4>${esc(e.title||t('ev_'+e.type))}</h4><div class="amsg${open?'':' clamp'}">${esc(e.msg)}</div>
+   <div class="ameta"><span>🗓 ${esc(ethFmt(e.date))} · ${esc(gregFmt(e.date))}${e.time?' · '+esc(e.time):''}</span>${e.loc?`<span>📍 ${esc(e.loc)}</span>`:''}${open&&e.phone?`<span>📞 <a href="tel:${telNum(e.phone)}" dir="ltr">${esc(e.phone)}</a></span>`:''}</div>
+   ${open?`<div class="aact" id="act-${esc(e.id)}">${FB_MODE?`<a class="btn green sm" href="${esc(waHref(evText(e)))}" target="_blank" rel="noopener">💬 ${esc(t('shareWA'))}</a><a class="btn primary sm" href="${esc(tgHref(evText(e)))}" target="_blank" rel="noopener">✈️ ${esc(t('shareTG'))}</a>`:(e.notified?`<span class="sent">✓ ${esc(t('notified',e.notified.count))}</span>`:`<button class="btn ${cls==='mourn'?'dark':'primary'} sm" data-notify="${esc(e.id)}">${ic('bell')} ${esc(t('notify'))}</button>`)}<a class="btn ghost sm" href="${esc(smsHref(e))}">💬 ${esc(t('smsApp'))}</a>${isAdmin()||(FB_MODE&&me()&&e.byMember===me().id)?`<button class="iconbtn del" data-delev=""${esc(e.id)}" aria-label="delete">${ic('trash')}</button>`:''}</div>`:''}
+   <button class="linkbtn" data-exp="${esc(e.id)}" style="margin-top:6px;padding-left:0">${esc(open?t('showLess'):t('readMore'))} ${open?'▴':'▾'}</button></article>`;
+}
+function scrAnn(){
+  if(ui.param==='mourn'){ui.evf='mourn';ui.param=null;}
+  let list=data.events.slice().sort((a,b)=>b.created-a.created);
+  if(ui.evf==='mourn') list=list.filter(e=>MOURN.has(e.type)); else if(ui.evf!=='all') list=list.filter(e=>e.type===ui.evf);
+  const right=`<button class="hb" data-act="post" aria-label="${esc(t('postTitle'))}">${ic('edit')}</button>`;
+  return header(t('tileAnn'),{right})+`<div class="pad"><div class="chips">${['all',...TYPES].map(k=>`<button class="chip${ui.evf===k||(k!=='all'&&ui.evf==='mourn'&&MOURN.has(k))?' on':''}" data-evf="${k}">${k==='all'?esc(t('all')):TYPE_ICON[k]+' '+esc(t('ev_'+k))}</button>`).join('')}</div>
+    ${list.length?list.map(annCard).join(''):`<div class="empty">${esc(t('noEvents'))}</div>`}</div><button class="fab" data-act="post" aria-label="${esc(t('postTitle'))}">+</button>`;
+}
+function notifyAll(id){
+  const e=data.events.find(x=>x.id===id); if(!e) return;
+  const total=recipients().length,box=document.getElementById('act-'+id);
+  const finish=()=>{e.notified={at:Date.now(),count:total};DB.save(data);localNotify(e);toast('✓ '+t('notified',total));render();};
+  if(!total||!box){finish();return;}
+  box.innerHTML=`<div class="prog"><div class="barx"><i style="width:0"></i></div><small>${esc(t('notifying','0/'+total))}</small></div>`;
+  const bar=box.querySelector('i'),txt=box.querySelector('small');let i=0;
+  const tm=setInterval(()=>{i++;bar.style.width=(i/total*100)+'%';txt.textContent=t('notifying',i+'/'+total);if(i>=total){clearInterval(tm);setTimeout(finish,250);}},Math.max(80,1600/total));
+}
+function localNotify(e){try{if(!('Notification' in window))return;const ti=TYPE_ICON[e.type]+' '+(e.title||t('ev_'+e.type)),o={body:e.msg.slice(0,140),icon:'data:image/svg+xml,'+encodeURIComponent(APP_ICON)};
+  const show=()=>{try{if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(ti,o)).catch(()=>{});else new Notification(ti,o);}catch(_){}};
+  if(Notification.permission==='granted')show();else if(Notification.permission!=='denied')Promise.resolve(Notification.requestPermission()).then(p=>{if(p==='granted')show();}).catch(()=>{});}catch(_){}}
+
+/* ----- More ----- */
+function scrMore(){
+  return header(t('navMore'),{back:false})+`<div class="pad">
+   <div class="card" style="text-align:center">${LOGO('m')}<h2 style="margin:0;color:var(--blue)">${esc(t('appTitle'))}</h2><div class="muted">${esc(t('subtitle'))}</div></div>
+   <div class="card"><h3>${ic('globe')} ${esc(t('language'))}</h3><p class="muted sm" style="margin:-4px 0 6px">${esc(t('selectLang'))}</p>
+     ${LANGS.map(l=>`<button class="setrow" data-setlang="${l[0]}"><span class="lc" style="background:${l[4]};color:${l[5]}">${l[3]}</span><span class="st"><b>${l[1]}</b><small>${l[2]}</small></span><span class="radio${l[0]===lang?' on':''}"></span></button>`).join('')}</div>
+   <div class="card"><button class="setrow" data-go="admin"><span class="lc t2">${ic('shield')}</span><span class="st"><b>${esc(t('adminPanel'))}</b><small>${esc(isAdmin()?isAdmin().name:isEditor()?t('roleEditor'):t('loginTitle'))}</small></span>${FB_MODE&&isAdmin()&&(fb.requests.length+fb.proposals.length)?`<span class="ubadge">${fb.requests.length+fb.proposals.length}</span>`:'<span class="chev">›</span>'}</button>
+     ${deferredInstall?`<button class="setrow" data-act="install"><span class="lc t4">${ic('download')}</span><span class="st"><b>${esc(t('install'))}</b></span><span class="chev">›</span></button>`:''}
+     <div class="setrow"><span class="lc t5">${ic('info')}</span><span class="st"><b>${esc(t('about'))}</b><small>${esc(t('aboutText'))}</small></span></div></div></div>`;
+}
+
+/* ----- Admin ----- */
+function scrAdmin(){
+  if(FB_MODE) return scrAdminFb();
+  const a=isAdmin();
+  if(!a) return header(t('adminPanel'))+`<div class="pad"><div class="card login">${LOGO('a')}<h2>${esc(t('loginTitle'))}</h2><p class="muted sm">${esc(t('loginHint'))}</p>
+    <form id="loginForm" novalidate><div class="field inpic">${ic('user')}<input id="lu" placeholder="${esc(t('user'))}" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+    <div class="field inpic">${ic('lock')}<input id="lp" type="password" placeholder="${esc(t('pass'))}" autocomplete="current-password"></div><div class="err" id="loginErr"></div>
+    <button class="btn primary block" type="submit">${esc(t('login'))}</button></form>
+    <div class="demo"><span><b>${esc(t('demo'))}:</b> admin1 / family123</span><button class="btn light sm" type="button" data-act="demofill">↵</button></div></div></div>`;
+  const logTxt=l=>t(l.key,l.name);
+  return header(t('adminPanel'),{right:`<button class="hb" data-act="logout" aria-label="${esc(t('logout'))}">⎋</button>`})+`<div class="pad">
+   <div class="card"><div class="muted sm">@${esc(a.u)}</div><h3 style="margin:2px 0 12px">${esc(t('welcome',a.name))}</h3>
+    <div class="atiles"><button class="atile t1" data-act="post">${ic('megaphone')}${esc(t('sendAnn'))}</button><button class="atile t2" data-act="add">${ic('plus')}${esc(t('addMember'))}</button>
+     <button class="atile t3" data-go="members">${ic('users')}${esc(t('viewMembers'))}</button><button class="atile t4" data-act="export">${ic('download')}${esc(t('export'))}</button>
+     <label class="atile t5">${ic('upload')}${esc(t('import'))}<input type="file" id="importFile" accept="application/json,.json" hidden></label><button class="atile t6" data-act="reset">${ic('reset')}${esc(t('reset'))}</button></div></div>
+   <div class="card"><h3>${esc(t('recent'))}</h3>${data.log.length?data.log.slice(0,8).map(l=>`<div class="arow"><span class="badge">${esc(ago(l.at))}</span><div class="ai"><b>${esc(logTxt(l))}</b>${l.by?`<small> · ${esc(l.by)}</small>`:''}</div></div>`).join(''):`<p class="muted">${esc(t('noActivity'))}</p>`}</div>
+   <div class="card"><h3>${esc(t('admins'))} (${data.admins.length}/4)</h3>
+    ${data.admins.map(x=>`<div class="arow">${avatar({id:x.u,name:x.name},40,{name:x.name})}<div class="ai"><b>${esc(x.name)}</b><br><small>@${esc(x.u)}</small></div>${x.u!==a.u?`<button class="btn danger sm" data-rmadmin="${esc(x.u)}">${esc(t('remove'))}</button>`:''}</div>`).join('')}
+    ${data.admins.length<4?`<form id="addAdminForm" novalidate style="margin-top:10px"><div class="field"><label for="na_name">${esc(t('displayName'))}</label><input id="na_name"></div>
+      <div class="row2"><div class="field"><label for="na_user">${esc(t('user'))}</label><input id="na_user" autocapitalize="none"></div><div class="field"><label for="na_pass">${esc(t('pass'))}</label><input id="na_pass" type="password" autocomplete="new-password"></div></div>
+      <button class="btn light block" type="submit">${ic('plus')} ${esc(t('addAdmin'))}</button></form>`:`<p class="muted sm">${esc(t('maxAdmins'))}</p>`}
+    <form id="passForm" novalidate style="margin-top:14px"><div class="field"><label for="np">${esc(t('changePass'))}</label><input id="np" type="password" placeholder="${esc(t('newPass'))}" autocomplete="new-password"></div><button class="btn ghost block" type="submit">${esc(t('save'))}</button></form></div>
+   <button class="btn danger block" data-act="logout">${esc(t('logout'))}</button></div>`;
+}
+
+
+/* =========================================================
+   8b. CHAT — group + private, text / photo / voice
+   ========================================================= */
+const MKEY='familyTree.msgs',SEEN_KEY='familyTree.seen';
+const chat={mode:FIREBASE_CONFIG?'connecting':'local',msgs:[],force:false};
+let fs=null,rec=null,recTimer=null,player=null,playingId=null,seen={};
+try{seen=JSON.parse(ls.get(SEEN_KEY)||'{}')||{};}catch(e){seen={};}
+function sampleMsgs(){const n=Date.now(),H=3600e3;return [
+  {id:'s1',room:'family',from:'p22',type:'text',text:'ሰላም ቤተሰብ! አዲሱ የቤተሰብ ሐረግ መተግበሪያችን ተዘጋጅቷል። ስማችሁን ፈልጋችሁ ዝርዝሩን አስተካክሉ። 🌳',at:n-5*H},
+  {id:'s2',room:'family',from:'e27',type:'text',text:'በጣም ያምራል! ኢዮአስ ድረስ ሐረጉን ማየት መቻሉ ደስ ይላል። 🙏',at:n-4.5*H},
+  {id:'s3',room:'family',from:'e28',type:'text',text:'እግዚአብሔር ይመስገን። የቤተሰብ ስብሰባውን ቀን አትርሱ።',at:n-3*H},
+  {id:'s4',room:'family',from:'e30',type:'text',text:'እሺ፣ እንገናኛለን። የልጆቹን ፎቶ እዚህ እልካለሁ።',at:n-1*H}];}
+if(!FIREBASE_CONFIG){ try{const s=localStorage.getItem(MKEY);chat.msgs=s?JSON.parse(s):sampleMsgs();}catch(e){chat.msgs=sampleMsgs();} }
+function saveLocalMsgs(){ let arr=chat.msgs.slice(-300); for(;;){ try{ localStorage.setItem(MKEY,JSON.stringify(arr)); break; }catch(e){ if(arr.length<=10){toast(t('storageErr'));break;} arr=arr.slice(Math.ceil(arr.length/4)); toast(t('storageFull')); } } chat.msgs=arr; }
+function me(){ if(FB_MODE) return fb.user?(byId[fb.user.memberId]||null):null; const id=ls.get('familyTree.me'); return id&&byId[id]&&data.accounts&&data.accounts[id]?byId[id]:null; }
+const dmRoom=(a,b)=>'dm:'+[a,b].sort().join(':');
+const otherOf=(room,myId)=>byId[room.split(':').slice(1).find(x=>x!==myId)];
+function setSeen(room,at){ seen[room]=Math.max(seen[room]||0,at||Date.now()); ls.set(SEEN_KEY,JSON.stringify(seen)); }
+function markSeen(room){ const l=chat.msgs.filter(x=>x.room===room).pop(); if(l) setSeen(room,l.at); renderNav(); }
+function myRooms(){ const m=me(); if(!m) return []; const map={family:null};
+  chat.msgs.forEach(x=>{ if(x.room==='family'||(String(x.room).startsWith('dm:')&&x.room.split(':').includes(m.id))) map[x.room]=x; });
+  return Object.keys(map).map(r=>({room:r,last:map[r]})).sort((a,b)=>a.room==='family'?-1:b.room==='family'?1:(b.last?b.last.at:0)-(a.last?a.last.at:0)); }
+function unread(room){ const m=me(); if(!m) return 0; const s=seen[room]||0; return chat.msgs.filter(x=>x.room===room&&x.at>s&&x.from!==m.id).length; }
+function totalUnread(){ return myRooms().reduce((a,r)=>a+unread(r.room),0); }
+const hm=ts=>{try{return new Date(ts).toLocaleTimeString(LOCALES[lang],{hour:'2-digit',minute:'2-digit'});}catch(e){const d=new Date(ts);return z2(d.getHours())+':'+z2(d.getMinutes());}};
+const fmtDur=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+z2(s%60);};
+const scrollBottom=()=>window.scrollTo(0,document.body.scrollHeight);
+function chatBanner(){ const u=totalUnread(); return `<button class="chatban" id="chatban" data-nav="chat"><span class="ci">💬</span><span class="ct"><b>${esc(t('familyChat'))}</b><small>${esc(u?t('newMsgs',u):t('chatBannerSub'))}</small></span>${u?`<span class="ubadge">${u}</span>`:'<span style="font-size:1.4rem">›</span>'}</button>`; }
+function modeBar(){ return chat.mode==='fb'?`<div class="modebar live">🟢 ${esc(t('liveMode'))}</div>`:chat.mode==='connecting'?`<div class="modebar local">⏳ ${esc(t('connecting'))}</div>`:`<div class="modebar local">ℹ️ ${esc(t('localMode'))}</div>`; }
+function scrChat(){
+  const m=me();
+  if(!m){ const living=data.members.filter(x=>!x.deceased).sort((a,b)=>dn(a).localeCompare(dn(b)));
+    return header(t('chatTitle'),{back:false})+`<div class="pad">${modeBar()}<div class="card login"><div style="font-size:3rem">💬</div><h2>${esc(t('joinTitle'))}</h2><p class="muted sm">${esc(t('joinHint'))}</p>
+     <form id="joinForm" novalidate><div class="field"><label for="j_who">${esc(t('yourName'))}</label><select id="j_who"><option value="">${esc(t('choose'))}</option>${living.map(x=>`<option value="${x.id}">${esc(fullName(x))}${data.accounts[x.id]?' ✓':''}</option>`).join('')}</select></div>
+     <div class="field"><label for="j_pin">${esc(t('pin'))}</label><input id="j_pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div><div class="err" id="joinErr"></div>
+     <button class="btn primary block" type="submit">${esc(t('join'))}</button></form></div></div>`; }
+  return header(t('chatTitle'),{back:false,right:`<button class="hb" data-act="newchat" aria-label="${esc(t('newChat'))}">${ic('plus')}</button>`})+`<div class="pad">${modeBar()}
+    <div class="muted sm" style="margin:0 4px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${esc(t('signedAs',dn(m)))}</span>${FB_MODE?'':`<button class="linkbtn" data-act="leave">${esc(t('leaveChat'))}</button>`}</div>
+    <div id="roomlist">${roomListHTML()}</div></div><button class="fab" data-act="newchat" aria-label="${esc(t('newChat'))}">${ic('edit')}</button>`;
+}
+function roomListHTML(){ const m=me(); if(!m) return '';
+  return myRooms().map(r=>{ const L=r.last,u=unread(r.room),isG=r.room==='family',o=isG?null:otherOf(r.room,m.id);
+    const av=isG?`<div class="gav" style="color:#fff">${ic('users')}</div>`:avatar(o||{id:'x',name:'?'},52);
+    let prev=isG?t('familyChatSub'):''; if(L){ const who=L.from===m.id?t('you'):dn(byId[L.from]); const body=L.type==='photo'?'📷 '+t('photo'):L.type==='voice'?'🎤 '+t('voiceMsg'):L.text; prev=(isG||L.from===m.id?who+': ':'')+body; }
+    return `<button class="croom" data-room="${esc(r.room)}">${av}<span class="cr"><b>${esc(isG?t('familyChat'):dn(o))}</b><small>${esc(prev)}</small></span><span class="cm">${L?esc(hm(L.at)):''}${u?`<span class="ubadge">${u}</span>`:''}</span></button>`; }).join(''); }
+function scrRoom(){
+  const m=me(),room=ui.param||'family';
+  if(!m||(room!=='family'&&!room.split(':').includes(m.id))){ ui.screen='chat'; return scrChat(); }
+  const o=room==='family'?null:otherOf(room,m.id);
+  const right=o&&!o.deceased&&o.phone?`<span style="display:flex;gap:6px"><a class="hb" href="https://wa.me/${waNum(o.phone)}" target="_blank" rel="noopener" aria-label="${esc(t('waChat'))}">💬</a><a class="hb" href="tel:${telNum(o.phone)}" aria-label="${esc(t('call'))}">${ic('phone')}</a></span>`:'<span class="hb-sp"></span>';
+  return header(room==='family'?t('familyChat'):dn(o),{right})+`<div class="msgs" id="msgs">${roomMsgsHTML(room)}</div>
+   <div class="composer"><div class="crow" id="crow"><label class="cbtn" aria-label="${esc(t('photo'))}">${ic('image')}<input type="file" id="c_photo" accept="image/*" hidden></label>
+     <textarea id="c_text" rows="1" placeholder="${esc(t('typeMsg'))}"></textarea><button class="cbtn send" id="c_send" data-act="csend" aria-label="send">${ic('mic')}</button></div>
+   <div class="recrow" id="recrow" hidden><button class="cbtn" data-act="rcancel" aria-label="cancel">${ic('trash')}</button><span class="recdot"></span><span class="rtxt"><span id="rtime">0:00</span> · ${esc(t('recording'))}</span><button class="cbtn send" data-act="rsend" aria-label="send">${ic('send')}</button></div></div>`;
+}
+function roomMsgsHTML(room){
+  const m=me(),list=chat.msgs.filter(x=>x.room===room),isG=room==='family';
+  if(!list.length) return `<div class="empty" style="margin-top:20px">💬 ${esc(t('noMsgs'))}</div>`;
+  let out='',last='';
+  list.forEach(x=>{ const d=new Date(x.at),iso=d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate());
+    if(iso!==last){ last=iso; out+=`<div class="dsep"><span>${esc(iso===todayIso()?t('today'):ethFmt(iso))}</span></div>`; }
+    const mine=m&&x.from===m.id,s=byId[x.from]||{id:x.from,name:'?'};
+    const body=x.type==='photo'?`<img class="mimg" src="${esc(x.media)}" alt="" data-view="${esc(x.id)}">`
+      :x.type==='voice'?`<div class="voice"><button class="vplay" data-play="${esc(x.id)}">${playingId===x.id?'❚❚':'▶'}</button><span class="vbar"><i></i></span><span class="vdur">${fmtDur(x.dur)}</span></div>`
+      :`<div class="txt">${esc(x.text)}</div>`;
+    out+=`<div class="msg${mine?' me':''}">${!mine&&isG?avatar(s,30):''}<div class="bub" data-mid="${esc(x.id)}">${!mine&&isG?`<b class="from">${esc(dn(s))}</b>`:''}${body}<span class="time">${esc(hm(x.at))}</span></div></div>`; });
+  return out;
+}
+function renderRoomMsgs(){ const el=document.getElementById('msgs'); if(!el) return; const near=window.innerHeight+window.scrollY>=document.body.scrollHeight-160; el.innerHTML=roomMsgsHTML(ui.param||'family'); if(near||chat.force){ chat.force=false; scrollBottom(); } }
+function onMsgs(){ renderNav();
+  if(ui.screen==='room'){ renderRoomMsgs(); markSeen(ui.param||'family'); }
+  else if(ui.screen==='chat'){ const el=document.getElementById('roomlist'); if(el) el.innerHTML=roomListHTML(); }
+  else if(ui.screen==='home'){ const b=document.getElementById('chatban'); if(b) b.outerHTML=chatBanner(); } }
+function sendMsg(p){ const m=me(); if(!m) return;
+  const msg=Object.assign({id:uid('m'),room:ui.param||'family',from:m.id,at:Date.now()},p);
+  chat.force=true; setSeen(msg.room,msg.at);
+  if(FB_MODE&&fs){ const dmP=msg.room==='family'?null:msg.room.split(':').slice(1); if(dmP) msg.participants=dmP; fs.collection(dmP?'dms':'familyMsgs').doc(msg.id).set(msg).catch(()=>toast(t('syncErr'))); }
+  else { chat.msgs.push(msg); saveLocalMsgs(); onMsgs(); } }
+function deleteMsg(id){ if(FB_MODE&&fs){ const x=chat.msgs.find(v=>v.id===id); fs.collection(x&&x.room!=='family'?'dms':'familyMsgs').doc(id).delete().catch(()=>toast(t('syncErr'))); } else { chat.msgs=chat.msgs.filter(x=>x.id!==id); saveLocalMsgs(); onMsgs(); } }
+const canDelMsg=x=>x&&((me()&&x.from===me().id)||(isAdmin()&&x.room==='family'));
+function sendPhoto(file){ if(!file) return; const r=new FileReader();
+  r.onload=()=>{ const img=new Image(); img.onload=()=>{ const enc=(max,q)=>{ const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s); c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c.toDataURL('image/jpeg',q); };
+    let d=enc(1024,.7); if(d.length>800000) d=enc(800,.55); if(d.length>900000){toast(t('msgTooBig'));return;} sendMsg({type:'photo',media:d}); }; img.onerror=()=>toast(t('photoErr')); img.src=r.result; };
+  r.onerror=()=>toast(t('photoErr')); r.readAsDataURL(file); }
+function showRec(on){ const a=document.getElementById('crow'),b=document.getElementById('recrow'); if(a) a.hidden=on; if(b) b.hidden=!on; }
+async function startRec(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){ toast(t('micNA')); return; }
+  let stream; try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ toast(t('micDenied')); return; }
+  const types=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+  const mt=types.find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||'';
+  let mr; try{ mr=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:24000}:{}); }catch(e){ stream.getTracks().forEach(k=>k.stop()); toast(t('micNA')); return; }
+  const r={mr,stream,chunks:[],start:Date.now(),cancel:false}; rec=r;
+  mr.ondataavailable=e=>{ if(e.data&&e.data.size) r.chunks.push(e.data); };
+  mr.onstop=()=>{ stream.getTracks().forEach(k=>k.stop()); clearInterval(recTimer); rec=null; showRec(false);
+    if(r.cancel||!r.chunks.length) return; const dur=Math.round((Date.now()-r.start)/1000); if(dur<1) return;
+    const blob=new Blob(r.chunks,{type:mr.mimeType||mt||'audio/webm'}); if(blob.size>600000){ toast(t('msgTooBig')); return; }
+    const fr=new FileReader(); fr.onload=()=>sendMsg({type:'voice',media:fr.result,dur}); fr.readAsDataURL(blob); };
+  mr.start(); showRec(true);
+  recTimer=setInterval(()=>{ const s=(Date.now()-r.start)/1000,el=document.getElementById('rtime'); if(el) el.textContent=fmtDur(s); if(s>=60) stopRec(false); },250);
+}
+function stopRec(cancel){ if(!rec) return; rec.cancel=!!cancel; try{ rec.mr.stop(); }catch(e){ rec=null; showRec(false); } }
+function updatePlayUI(){ document.querySelectorAll('[data-play]').forEach(b=>{ const on=b.dataset.play===playingId; b.textContent=on?'❚❚':'▶'; if(!on){ const i=b.parentNode.querySelector('.vbar i'); if(i) i.style.width='0'; } }); }
+function togglePlay(id){ const m=chat.msgs.find(x=>x.id===id); if(!m) return;
+  if(player){ player.pause(); const was=playingId; player=null; playingId=null; updatePlayUI(); if(was===id) return; }
+  const a=new Audio(m.media); player=a; playingId=id;
+  a.ontimeupdate=()=>{ const b=document.querySelector(`[data-play="${id}"]`); if(!b) return; const i=b.parentNode.querySelector('.vbar i'),d=m.dur||a.duration||1; if(i) i.style.width=Math.min(100,a.currentTime/d*100)+'%'; };
+  a.onended=()=>{ if(player===a){ player=null; playingId=null; updatePlayUI(); } };
+  a.play().catch(()=>{ toast(t('micNA')); player=null; playingId=null; updatePlayUI(); }); updatePlayUI(); }
+function openNewChat(){ const m=me(); const list=data.members.filter(x=>!x.deceased&&x.id!==m.id).sort((a,b)=>dn(a).localeCompare(dn(b)));
+  openSheet(t('chooseMember'),`<div class="search sm">${ic('search')}<input id="dmq" type="search" placeholder="${esc(t('searchName'))}" autocomplete="off"></div>`+list.map(x=>`<div class="mrow" data-dm="${x.id}" data-q="${esc((fullName(x)+' '+(x.nameEn||'')).toLowerCase())}">${avatar(x,46)}<div class="mi"><b>${esc(fullName(x))}</b><small>${esc(locOf(x))}</small></div>${ic('chat')}</div>`).join('')); }
+function openDM(id){ const m=me(); if(sheetOpen) closeSheet(); setTimeout(()=>{ if(!m){ go('chat'); return; } go('room',dmRoom(m.id,id)); },120); }
+document.addEventListener('contextmenu',e=>{ const b=e.target.closest&&e.target.closest('.bub'); if(!b) return; e.preventDefault(); const x=chat.msgs.find(v=>v.id===b.dataset.mid); if(canDelMsg(x)&&confirm(t('confirmDelMsg'))) deleteMsg(x.id); });
+
+/* ---- Firebase: only verified family members (invite codes), one admin ---- */
+const FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+const CODE_ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const clean=d=>JSON.parse(JSON.stringify(d));
+const fmtCode=c=>String(c||'').replace(/^(.{4})(.+)$/,'$1-$2');
+const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function newCode(){ const a=new Uint32Array(8); crypto.getRandomValues(a); return Array.from(a,x=>CODE_ABC[x%CODE_ABC.length]).join(''); }
+const waHref=txt=>'https://wa.me/?text='+encodeURIComponent(txt);
+const tgHref=txt=>'https://t.me/share/url?url='+encodeURIComponent(APP_LINK)+'&text='+encodeURIComponent(txt);
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+function safeRender(){ const a=document.activeElement; if(sheetOpen||ui.screen==='room'||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('#view').contains(a))){ ui.pending=true; index(); renderNav(); return; } render(); }
+document.addEventListener('focusout',()=>{ if(!ui.pending) return; setTimeout(()=>{ const a=document.activeElement; if(ui.pending&&!sheetOpen&&ui.screen!=='room'&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))){ ui.pending=false; render(); } },250); });
+function fbStop(){ fb.unsubs.forEach(u=>{try{u();}catch(e){}}); fb.unsubs=[]; }
+function fbFail(){ fb.status='error'; render(); }
+function fbStopReq(){ fb.reqUnsubs.forEach(u=>{try{u();}catch(e){}}); fb.reqUnsubs=[]; }
+function fbWatchReq(){ fbStopReq();
+  fb.reqUnsubs.push(fs.doc('users/'+fb.uid).onSnapshot(s=>{ if(s.exists){ fb.user=s.data(); toast(t('verified')); fbStart(); } },()=>{}));
+  fb.reqUnsubs.push(fs.doc('requests/'+fb.uid).onSnapshot(s=>{ if(!s.exists&&fb.status==='waiting'){ setTimeout(async()=>{ if(fb.status!=='waiting') return; try{ const u=await fs.doc('users/'+fb.uid).get(); if(u.exists){ fb.user=u.data(); fbStart(); return; } }catch(e){} fbStopReq(); fb.status='verify'; render(); toast(t('rejected')); },2500); } },()=>{})); }
+async function fbSendReq(){ const g=id=>(document.getElementById(id).value||'').trim(); const r={name:g('rq_name'),father:g('rq_father'),phone:g('rq_phone'),note:g('rq_note'),at:Date.now()};
+  if(!r.name||!r.father){ toast(t('fillReq')); return; }
+  try{ await fs.doc('requests/'+fb.uid).set(r); fb.status='waiting'; fbWatchReq(); render(); }catch(e){ toast(t('syncErr')); } }
+async function fbApprove(ruid){ if(!isAdmin()||!fs) return; const sel=document.getElementById('rq_'+ruid),mid=sel&&sel.value; if(!mid){ toast(t('whoIs')); return; }
+  try{ await fs.doc('users/'+ruid).set({memberId:mid,at:Date.now(),via:'request'}); await fs.doc('requests/'+ruid).delete(); toast(t('approved')); }catch(e){ toast(t('syncErr')); } }
+async function fbAcceptProp(pid){ if(!isAdmin()||!fs) return; const p=fb.proposals.find(x=>x.id===pid); if(!p) return;
+  data.members=applyOps(data.members,p.ops||[]); addLog('logEdit',(byId[p.byMember]?dn(byId[p.byMember]):'')+' ✓'); DB.save(data); index();
+  try{ await fs.doc('proposals/'+pid).delete(); }catch(e){} toast(t('saved')); render(); }
+function guessMember(r){ const L=data.members.filter(m=>!m.deceased); const nm=(r.name||'').trim(),fa=(r.father||'').trim();
+  return (L.find(m=>m.name===nm&&byId[m.parentId]&&byId[m.parentId].name===fa)||L.find(m=>m.name===nm)||{}).id||''; }
+function propLines(p){ const F=[['name','fName'],['gender','gender'],['parentId','fParent'],['motherId','mother'],['born','bornYear'],['died','diedYear'],['deceased','isDeceased'],['phone','phone'],['loc','fLoc'],['birthPlace','birthPlace'],['story','storyL'],['nameEn','fNameEn'],['photo','photoUrl']];
+  const show=(k,v,m)=>{ if(v==null||v==='') return '—'; if(k==='parentId') return byId[v]?dn(byId[v]):v; if(k==='motherId'){ const pp=byId[m&&m.parentId]; const sp=pp&&(pp.spouses||[]).find(x=>x.id===v); return sp?spName(sp,pp):v; } if(k==='gender') return v==='f'?t('female'):t('male'); if(k==='deceased') return v?'✓':'✗'; if(k==='photo') return '📷'; const s=String(v); return s.length>60?s.slice(0,60)+'…':s; };
+  return (p.ops||[]).map((o,i)=>{ const b=(p.before||[])[i];
+    if(o.op==='delete') return `<div>🗑 ${esc(t('pDel',b?dn(b):o.id))}</div>`;
+    if(o.op==='order') return `<div>↕ ${esc(t('pOrder',byId[o.parent]?dn(byId[o.parent]):''))}<div class="diff">${o.ids.map(id=>esc(byId[id]?dn(byId[id]):id)).join(' · ')}</div></div>`;
+    const m=o.m; if(!b) return `<div>➕ ${esc(t('pNew',m.name||m.nameEn))}<div class="diff">${esc(t('fParent'))}: <b>${esc(show('parentId',m.parentId))}</b></div></div>`;
+    const ch=F.filter(([k])=>JSON.stringify(b[k]==null?'':b[k])!==JSON.stringify(m[k]==null?'':m[k])).map(([k,l])=>`<div class="diff">${esc(t(l))}: ${esc(show(k,b[k],b))} → <b>${esc(show(k,m[k],m))}</b></div>`).join('');
+    const sp=JSON.stringify((b.spouses||[]).map(x=>x.name))!==JSON.stringify((m.spouses||[]).map(x=>x.name))?`<div class="diff">${esc(t('spousesL'))}: ${esc((b.spouses||[]).map(x=>x.name||'?').join('، ')||'—')} → <b>${esc((m.spouses||[]).map(x=>x.name||'?').join('، ')||'—')}</b></div>`:'';
+    return `<div>✏️ ${esc(t('pEdit',dn(b)))}${ch+sp||'<div class="diff">—</div>'}</div>`; }).join(''); }
+
+async function initFirebase(){
+  if(!FB_MODE) return;
+  try{
+    await loadScript(FBV+'firebase-app-compat.js'); await loadScript(FBV+'firebase-auth-compat.js'); await loadScript(FBV+'firebase-firestore-compat.js');
+    firebase.initializeApp(FIREBASE_CONFIG); fs=firebase.firestore();
+    try{ await fs.enablePersistence({synchronizeTabs:true}); }catch(e){}
+    DB.save=d=>{ try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} if(!isAdmin()) return true;
+      fs.doc('family/main').set({members:clean(d.members||[]),log:clean((d.log||[]).slice(0,30)),updated:Date.now()}).catch(()=>toast(t('syncErr'))); return true; };
+    firebase.auth().onAuthStateChanged(async u=>{
+      if(!u){ try{ await firebase.auth().signInAnonymously(); }catch(e){ fbFail(); } return; }
+      fb.uid=u.uid; fbCheck();
+    });
+  }catch(e){ fbFail(); }
+}
+async function fbCheck(){
+  try{
+    const cs=await fs.doc('config/main').get();
+    fb.config=cs.exists?cs.data():null;
+    if(!fb.config){ fb.status='setup'; render(); return; }
+    const us=await fs.doc('users/'+fb.uid).get();
+    if(!us.exists){ let rq=null; try{ rq=await fs.doc('requests/'+fb.uid).get(); }catch(e){}
+      if(rq&&rq.exists){ fb.status='waiting'; fbWatchReq(); } else fb.status='verify'; render(); return; }
+    fb.user=us.data(); fbStart();
+  }catch(e){ fbFail(); }
+}
+function fbStart(){
+  fbStop(); fb.status='ok'; chat.mode='fb';
+  const quiet=()=>{};
+  fbStopReq();
+  fb.unsubs.push(fs.doc('users/'+fb.uid).onSnapshot(s=>{ if(!s.exists){ fbStop(); fb.user=null; fb.status='verify'; render(); } else { const prev=fb.user&&fb.user.role; fb.user=s.data(); if(prev!==fb.user.role) safeRender(); } },()=>{ fbStop(); fb.user=null; fb.status='verify'; render(); }));
+  fb.unsubs.push(fs.doc('config/main').onSnapshot(s=>{ if(s.exists) fb.config=s.data(); },quiet));
+  fb.unsubs.push(fs.doc('family/main').onSnapshot(s=>{ const d=s.exists?s.data():{}; data.members=Array.isArray(d.members)?d.members:[]; data.log=Array.isArray(d.log)?d.log:[]; try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){} safeRender(); },quiet));
+  fb.unsubs.push(fs.collection('events').onSnapshot(q=>{ data.events=q.docs.map(d=>d.data()); safeRender(); },quiet));
+  let fam=[],dm=[]; const merge=()=>{ chat.msgs=fam.concat(dm).sort((a,b)=>a.at-b.at); onMsgs(); };
+  fb.unsubs.push(fs.collection('familyMsgs').orderBy('at','desc').limit(300).onSnapshot(q=>{ fam=q.docs.map(d=>d.data()).reverse(); merge(); },quiet));
+  if(fb.user&&fb.user.memberId) fb.unsubs.push(fs.collection('dms').where('participants','array-contains',fb.user.memberId).onSnapshot(q=>{ dm=q.docs.map(d=>d.data()); merge(); },quiet));
+  if(isAdmin()){
+    fb.unsubs.push(fs.collection('invites').onSnapshot(q=>{ fb.invites=q.docs.map(d=>Object.assign({code:d.id},d.data())).sort((a,b)=>(b.created||0)-(a.created||0)); if(ui.screen==='admin') safeRender(); },quiet));
+    fb.unsubs.push(fs.collection('requests').onSnapshot(q=>{ fb.requests=q.docs.map(d=>Object.assign({uid:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0)); renderNav(); if(ui.screen==='admin') safeRender(); },quiet));
+    fb.unsubs.push(fs.collection('proposals').onSnapshot(q=>{ fb.proposals=q.docs.map(d=>d.data()).sort((a,b)=>(a.at||0)-(b.at||0)); renderNav(); if(ui.screen==='admin') safeRender(); },quiet));
+    fb.unsubs.push(fs.collection('users').onSnapshot(q=>{ fb.users=q.docs.map(d=>Object.assign({uid:d.id},d.data())).sort((a,b)=>(b.at||0)-(a.at||0)); if(ui.screen==='admin') safeRender(); },quiet));
+  }
+  render();
+}
+async function fbSetup(memberId){
+  try{
+    await fs.doc('config/main').set({adminUid:fb.uid,created:Date.now()});
+    fb.config={adminUid:fb.uid};
+    const base=sampleData();
+    await fs.doc('family/main').set({members:clean(base.members),log:[],updated:Date.now()});
+    await fs.doc('users/'+fb.uid).set({memberId,role:'admin',at:Date.now()});
+    fb.user={memberId,role:'admin'}; toast(t('verified')); fbStart();
+  }catch(e){ toast(t('syncErr')); fbCheck(); }
+}
+async function fbRedeem(code){
+  const c=normCode(code),er=document.getElementById('verErr'); if(er) er.textContent='';
+  if(c.length!==8){ if(er) er.textContent=t('badCode'); return; }
+  try{
+    const ref=fs.doc('invites/'+c),s=await ref.get();
+    if(!s.exists||s.data().used){ if(er) er.textContent=t('badCode'); return; }
+    const inv=s.data();
+    await ref.update({used:true,usedBy:fb.uid,usedAt:Date.now()});
+    await fs.doc('users/'+fb.uid).set({memberId:inv.memberId,code:c,at:Date.now()});
+    fb.user={memberId:inv.memberId,code:c}; toast(t('verified')); fbStart();
+  }catch(e){ if(er) er.textContent=t('badCode'); }
+}
+async function fbMakeCode(memberId){
+  if(!isAdmin()||!fs||!memberId) return; const c=newCode();
+  try{ await fs.doc('invites/'+c).set({memberId,used:false,created:Date.now()}); showInvite(c,memberId); }catch(e){ toast(t('syncErr')); }
+}
+function inviteText(c,mid){ const m=byId[mid]; return t('inviteMsg').split('{name}').join(m?dn(m):'').split('{link}').join(APP_LINK).split('{code}').join(fmtCode(c)); }
+function showInvite(c,mid){ const txt=inviteText(c,mid);
+  openSheet(t('codeFor',byId[mid]?dn(byId[mid]):''),`<div class="card" style="text-align:center"><div class="muted sm">${esc(t('verifyTitle'))}</div><div class="codebig">${esc(fmtCode(c))}</div></div>
+   <div style="display:grid;gap:8px"><a class="btn green block" href="${esc(waHref(txt))}" target="_blank" rel="noopener">💬 ${esc(t('shareWA'))}</a><a class="btn primary block" href="${esc(tgHref(txt))}" target="_blank" rel="noopener">✈️ ${esc(t('shareTG'))}</a><button class="btn ghost block" data-copy="${esc(txt)}">${esc(t('copy'))}</button></div>`); }
+function gateHTML(){
+  const lg=LOGO('g');
+  if(fb.status==='loading') return `<div class="gatebox">${lg}<h2>${esc(t('appTitle'))}</h2><p class="muted">⏳ ${esc(t('connecting'))}</p></div>`;
+  if(fb.status==='error') return `<div class="gatebox">${lg}<p>${esc(t('fbError'))}</p><button class="btn primary" data-act="retry">${esc(t('retry'))}</button></div>`;
+  if(fb.status==='setup'){ const list=sampleData().members.filter(m=>!m.deceased).sort((a,b)=>dn(a).localeCompare(dn(b)));
+    return `<div class="gatebox">${lg}<h2>${esc(t('setupTitle'))}</h2><p class="muted">${esc(t('setupHint'))}</p><form id="setupForm" class="gform" novalidate><div class="field"><select id="su_who" data-pick><option value="">${esc(t('choose'))}</option>${list.map(m=>`<option value="${m.id}">${esc(dn(m))}${m.nameEn&&lang!=='en'?' ('+esc(m.nameEn)+')':''}</option>`).join('')}</select></div><button class="btn primary block" type="submit">${esc(t('setupBtn'))}</button></form></div>`; }
+  if(fb.status==='request') return `<div class="gatebox">${lg}<h2>${esc(t('reqTitle'))}</h2><p class="muted">${esc(t('reqHint'))}</p><form id="reqForm" class="gform" novalidate>
+     <div class="field"><label for="rq_name">${esc(t('yourName'))} *</label><input id="rq_name"></div><div class="field"><label for="rq_father">${esc(t('yourFather'))} *</label><input id="rq_father"></div>
+     <div class="field"><label for="rq_phone">${esc(t('phone'))}</label><input id="rq_phone" type="tel" dir="ltr"></div><div class="field"><label for="rq_note">${esc(t('note'))}</label><input id="rq_note"></div>
+     <button class="btn primary block" type="submit">${esc(t('sendReq'))}</button><button class="btn ghost block" type="button" data-act="gateverify" style="margin-top:8px">${esc(t('haveCode'))}</button></form></div>`;
+  if(fb.status==='waiting') return `<div class="gatebox">${lg}<h2>⏳</h2><p class="muted">${esc(t('waiting'))}</p><button class="btn ghost" data-act="cancelreq">${esc(t('cancelReq'))}</button></div>`;
+  return `<div class="gatebox">${lg}<h2>${esc(t('verifyTitle'))}</h2><p class="muted">${esc(t('verifyHint'))}</p><form id="verifyForm" class="gform" novalidate><div class="field"><input id="ver_code" placeholder="AB12-CD34" autocapitalize="characters" autocomplete="one-time-code" spellcheck="false" style="text-align:center;font-size:1.4rem;letter-spacing:3px;direction:ltr"></div><div class="err" id="verErr"></div><button class="btn primary block" type="submit">${esc(t('verify'))}</button><button class="btn light block" type="button" data-act="reqform" style="margin-top:10px">🙋 ${esc(t('reqAccess'))}</button></form></div>`;
+}
+function scrAdminFb(){
+  const a=isAdmin();
+  if(!a) return header(t('adminPanel'))+`<div class="pad"><div class="card login"><div style="font-size:3rem">🔒</div><p>${esc(t('notAdmin'))}</p></div></div>`;
+  const living=data.members.filter(x=>!x.deceased).sort((p,q)=>dn(p).localeCompare(dn(q)));
+  const nmOf=id=>byId[id]?fullName(byId[id]):'?';
+  return header(t('adminPanel'))+`<div class="pad">
+   <div class="card"><h3 style="margin:2px 0 12px">${esc(t('welcome',a.name))}</h3>
+    <div class="atiles"><button class="atile t1" data-act="post">${ic('megaphone')}${esc(t('sendAnn'))}</button><button class="atile t2" data-act="add">${ic('plus')}${esc(t('addMember'))}</button>
+     <button class="atile t3" data-go="members">${ic('users')}${esc(t('viewMembers'))}</button><button class="atile t4" data-act="export">${ic('download')}${esc(t('export'))}</button>
+     <label class="atile t5">${ic('upload')}${esc(t('import'))}<input type="file" id="importFile" accept="application/json,.json" hidden></label><button class="atile t6" data-act="reset">${ic('reset')}${esc(t('reset'))}</button></div></div>
+   ${fb.requests.length?`<div class="card"><h3>🙋 ${esc(t('requests'))} (${fb.requests.length})</h3>${fb.requests.map(r=>`<div class="reqcard"><b>${esc(r.name)} ${esc(r.father)}</b><br><small class="muted">${r.phone?esc(r.phone)+' · ':''}${esc(ago(r.at||Date.now()))}</small>${r.note?`<div class="diff">${esc(r.note)}</div>`:''}
+      <div class="field" style="margin:8px 0"><select id="rq_${esc(r.uid)}" data-pick><option value="">${esc(t('whoIs'))}</option>${living.map(x=>`<option value="${x.id}"${guessMember(r)===x.id?' selected':''}>${esc(fullName(x))}</option>`).join('')}</select></div>
+      <div class="btnrow"><button class="btn green" data-reqok="${esc(r.uid)}">✓ ${esc(t('approve'))}</button><button class="btn danger" data-reqno="${esc(r.uid)}">✗ ${esc(t('reject'))}</button></div></div>`).join('')}</div>`:''}
+   ${fb.proposals.length?`<div class="card"><h3>📝 ${esc(t('proposals'))} (${fb.proposals.length})</h3>${fb.proposals.map(p=>`<div class="reqcard"><small class="muted">${esc(t('byL'))}: <b>${esc(byId[p.byMember]?fullName(byId[p.byMember]):'?')}</b> · ${esc(ago(p.at||Date.now()))}</small><div style="margin:8px 0">${propLines(p)}</div>
+      <div class="btnrow"><button class="btn green" data-propok="${esc(p.id)}">✓ ${esc(t('accept'))}</button><button class="btn danger" data-propno="${esc(p.id)}">✗ ${esc(t('reject'))}</button></div></div>`).join('')}</div>`:''}
+   <div class="card"><h3>🔑 ${esc(t('invites'))}</h3>
+    <form id="inviteForm" novalidate><div class="field"><label for="inv_who">${esc(t('inviteFor'))}</label><select id="inv_who" data-pick><option value="">${esc(t('choose'))}</option>${living.map(x=>`<option value="${x.id}">${esc(fullName(x))}</option>`).join('')}</select></div>
+    <button class="btn primary block" type="submit">${ic('plus')} ${esc(t('makeCode'))}</button></form>
+    <div style="margin-top:10px">${fb.invites.length?fb.invites.slice(0,40).map(v=>`<div class="arow"><div class="ai"><b style="direction:ltr;display:inline-block;letter-spacing:1px">${esc(fmtCode(v.code))}</b><br><small>${esc(nmOf(v.memberId))} · ${esc(v.used?t('used'):t('pending'))}</small></div>${v.used?'':`<button class="iconbtn" data-showinv="${esc(v.code)}" aria-label="share">${ic('send')}</button>`}<button class="iconbtn del" data-rminv="${esc(v.code)}" aria-label="delete">${ic('trash')}</button></div>`).join(''):`<p class="muted sm">${esc(t('noInvites'))}</p>`}</div></div>
+   <div class="card"><h3>✅ ${esc(t('verifiedUsers'))} (${fb.users.length})</h3>${fb.users.map(u=>`<div class="arow">${byId[u.memberId]?avatar(byId[u.memberId],40):''}<div class="ai"><b>${esc(nmOf(u.memberId))}</b>${u.uid===fb.uid?` <span class="badge">${esc(t('roleAdmin'))}</span>`:u.role==='editor'?` <span class="badge g">${esc(t('roleEditor'))}</span>`:''}<br><small>${esc(ago(u.at||Date.now()))}</small></div>${u.uid===fb.uid?'':`<button class="btn light sm" data-role="${u.role==='editor'?'member':'editor'}" data-uid="${esc(u.uid)}">${esc(u.role==='editor'?t('removeEditor'):t('makeEditor'))}</button><button class="btn danger sm" data-revoke="${esc(u.uid)}">${esc(t('revoke'))}</button>`}</div>`).join('')}</div>
+   <div class="card"><h3>${esc(t('recent'))}</h3>${data.log.length?data.log.slice(0,8).map(l=>`<div class="arow"><span class="badge">${esc(ago(l.at))}</span><div class="ai"><b>${esc(t(l.key,l.name))}</b></div></div>`).join(''):`<p class="muted">${esc(t('noActivity'))}</p>`}</div></div>`;
+}
+
+/* =========================================================
+   9. SHEETS & FORMS
+   ========================================================= */
+function openSheet(title,html){ $('#sheet').innerHTML=`<div class="shead"><h2>${esc(title)}</h2><button class="x" data-close aria-label="${esc(t('close'))}">×</button></div>${html}`; $('#sheetbg').classList.add('open'); if(!sheetOpen){try{history.pushState({s:ui.screen,p:ui.param,sheet:1},'');}catch(e){}} sheetOpen=true; document.body.style.overflow='hidden'; enhancePickers($('#sheet')); }
+function closeSheet(fromPop){ if(!sheetOpen) return; sheetOpen=false; $('#sheetbg').classList.remove('open'); document.body.style.overflow=''; if(!fromPop&&history.state&&history.state.sheet){try{history.back();}catch(e){}} }
+
+function openPost(){
+  const last=(FB_MODE&&me())?fullName(me()):(ls.get('familyTree.poster')||'');
+  openSheet(t('postTitle'),`<form id="evForm" novalidate>
+   <div class="field"><label for="ev_type">${esc(t('evType'))}</label><select id="ev_type">${TYPES.map(k=>`<option value="${k}">${TYPE_ICON[k]} ${esc(t('ev_'+k))}</option>`).join('')}</select></div>
+   <div class="field"><label for="ev_title">${esc(t('evTitle'))} *</label><input id="ev_title"></div>
+   <div class="row2"><div class="field"><label for="ev_date">${esc(t('evDate'))} *</label><input id="ev_date" type="date" value="${isoDay(7)}"></div><div class="field"><label for="ev_time">${esc(t('evTime'))}</label><input id="ev_time" type="time"></div></div>
+   <div class="field"><label for="ev_loc">${esc(t('evLoc'))}</label><input id="ev_loc"></div>
+   <div class="row2"><div class="field"><label for="ev_by">${esc(t('evBy'))} *</label><input id="ev_by" value="${esc(last)}"></div><div class="field"><label for="ev_phone">${esc(t('evPhone'))}</label><input id="ev_phone" type="tel" dir="ltr"></div></div>
+   <div class="field"><label for="ev_msg">${esc(t('evMsg'))} *</label><textarea id="ev_msg"></textarea></div>
+   <button class="btn primary block" type="submit">${ic('megaphone')} ${esc(t('evPost'))}</button></form>`);
+}
+const photoPrev=()=>formPhoto?`<div class="av" style="width:92px;height:92px"><img src="${esc(formPhoto)}" alt="" onerror="this.remove()"></div>`:`<div class="av" style="width:92px;height:92px;background:var(--blue-l);color:var(--blue)">${ic('camera')}</div>`;
+function isDescendant(candidate,of){ // is candidate inside the subtree of `of`?
+  let m=byId[candidate],seen=new Set(); while(m&&!seen.has(m.id)){ if(m.id===of) return true; seen.add(m.id); m=byId[m.parentId]; } return false;
+}
+function openForm(m,parentId,preset){
+  if(!canEdit()){toast(t('adminOnly'));return;}
+  formPhoto=(m&&m.photo)||'';
+  const v=k=>esc(m?(m[k]==null?'':m[k]):'');
+  const pSel=m?m.parentId:(parentId||'');
+  const defCal=lang==='en'?'gc':'ec';
+  const bc=m?(m.bornCal||(m.born?'gc':defCal)):defCal, dc=m?(m.diedCal||(m.died?'gc':defCal)):defCal;
+  const calSel=(id,cur)=>`<select id="${id}" class="calsel"><option value="ec"${cur==='ec'?' selected':''}>${esc(t('cal_ec'))}</option><option value="gc"${cur==='gc'?' selected':''}>${esc(t('cal_gc'))}</option></select>`;
+  const opts=data.members.filter(x=>!m||!isDescendant(x.id,m.id)).sort((a,b)=>depth(a.id)-depth(b.id)||dn(a).localeCompare(dn(b)));
+  const g=m?m.gender:(preset&&preset.gender)||'m';
+  openSheet(m?t('editMember'):t('addMember'),`<form id="memberForm" data-id="${m?m.id:''}" novalidate>
+   <div class="field"><label for="f_name">${esc(t('fName'))} * <span class="hint2">· ${esc(t('nameHint'))}</span></label><div class="vwrap"><input id="f_name" value="${v('name')}" autocomplete="off"><button type="button" class="micbtn" data-voice="f_name" data-mode="one" aria-label="voice">🎤</button></div></div>
+   <div class="field"><label for="f_gender">${esc(t('gender'))}</label><select id="f_gender"><option value="m">♂ ${esc(t('male'))}</option><option value="f"${g==='f'?' selected':''}>♀ ${esc(t('female'))}</option></select></div>
+   <div class="field"><label for="f_parent">${esc(t('fParent'))}</label><select id="f_parent" data-pick><option value="">${esc(t('noneFounder'))}</option>${opts.map(x=>`<option value="${x.id}"${x.id===pSel?' selected':''}>${esc(fullName(x))} · ${esc(t('genN',depth(x.id)))}</option>`).join('')}</select></div>
+   <div class="field" id="momF"><label for="f_mother" id="momLabel">${esc(t('mother'))}</label><select id="f_mother" data-cur="${esc(m?(m.motherId||''):(preset&&preset.motherId)||'')}"></select></div>
+   <label class="check"><input type="checkbox" id="f_dec"${m&&m.deceased?' checked':''}> ${esc(t('isDeceased'))}</label>
+   <div class="field"><label id="spTitle">${esc(t('spousesL'))}</label><div id="spList">${((m&&m.spouses)||[]).map(x=>spRow(x)).join('')}</div><button type="button" class="btn light sm" data-act="addsp">${ic('plus')} <span id="spAddLbl">${esc(t('addWife'))}</span></button></div>
+   <details class="more"${m&&(m.born||m.phone||m.loc||m.story||m.photo)?'':''}><summary>${esc(t('moreInfo'))} ▾</summary>
+     <div class="photoedit"><div id="photoPrev">${photoPrev()}</div><div class="pbtns"><label class="btn light sm">${ic('camera')} ${esc(t('upload'))}<input type="file" id="f_file" accept="image/*" hidden></label><button type="button" class="btn light sm" id="adjBtn" data-act="adjphoto"${formPhoto?'':' hidden'}>✂️ ${esc(t('adjustPhoto'))}</button><button type="button" class="btn ghost sm" data-act="rmphoto">${esc(t('removePhoto'))}</button></div></div>
+     <div class="field"><label for="f_born">${esc(t('bornYear'))}</label><div class="yrow"><input id="f_born" type="number" inputmode="numeric" value="${v('born')}">${calSel('f_bcal',bc)}</div></div>
+     <div class="field" id="diedF"><label for="f_died">${esc(t('diedYear'))}</label><div class="yrow"><input id="f_died" type="number" inputmode="numeric" value="${v('died')}">${calSel('f_dcal',dc)}</div></div>
+     <div id="liveF"><div class="field"><label for="f_phone">${esc(t('phone'))}</label><input id="f_phone" type="tel" dir="ltr" placeholder="+251 9.." value="${v('phone')}"></div>
+       <div class="field"><label for="f_bdate">${esc(t('bdate'))}</label><input id="f_bdate" type="date" value="${v('bdate')}"></div></div>
+     <div class="field"><label for="f_loc">${esc(t('fLoc'))}</label><input id="f_loc" value="${v('loc')}"></div>
+     <div class="field"><label for="f_bplace">${esc(t('birthPlace'))}</label><input id="f_bplace" value="${v('birthPlace')}"></div>
+     <div class="field"><label for="f_story">📜 ${esc(t('storyL'))}</label><div class="vwrap"><textarea id="f_story" placeholder="${esc(t('storyPh'))}">${v('story')}</textarea><button type="button" class="micbtn" data-voice="f_story" data-mode="text" aria-label="voice">🎤</button></div></div>
+     <div class="field"><label for="f_nameEn">${esc(t('fNameEn'))}</label><input id="f_nameEn" value="${v('nameEn')}"></div>
+     <div class="field"><label for="f_locEn">${esc(t('fLocEn'))}</label><input id="f_locEn" value="${v('locEn')}"></div>
+     <div class="field"><label for="f_photo">${esc(t('photoUrl'))}</label><input id="f_photo" type="url" dir="ltr" placeholder="https://" value="${esc(formPhoto.startsWith('data:')?'':formPhoto)}"></div>
+   </details>
+   <div class="formbtns"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button type="submit" class="btn primary">${esc(t('save'))}</button></div>
+   ${m?'':`<button type="submit" class="btn light block" data-again="1" style="margin-top:8px">${ic('plus')} ${esc(t('saveAdd'))}</button>`}</form>`);
+  toggleDec(); fillMothers(); updFormLabels();
+}
+function spRow(x){ x=x||{id:uid('w'),name:'',rel:'wife'}; return `<div class="sprow" data-sid="${esc(x.id)}"><input class="sp_name" value="${esc(x.name||'')}"><select class="sp_rel"><option value="wife">${esc(t('wife'))}</option><option value="other"${x.rel==='other'?' selected':''}>${esc(t('motherOnly'))}</option></select><button type="button" class="iconbtn del" data-act="rmsp" aria-label="remove">${ic('trash')}</button></div>`; }
+function updFormLabels(){ const ge=document.getElementById('f_gender'); if(!ge) return; const fem=ge.value==='f',pp={gender:ge.value};
+  const st=document.getElementById('spTitle'); if(st) st.textContent=spousesTitle(pp);
+  const al=document.getElementById('spAddLbl'); if(al) al.textContent=fem?t('addHusband'):t('addWife');
+  document.querySelectorAll('#spList .sprow').forEach(r=>{ const o=r.querySelectorAll('.sp_rel option'); o[0].textContent=fem?t('husband'):t('wife'); o[1].textContent=fem?t('fatherOnly'):t('motherOnly'); r.querySelector('.sp_name').placeholder=fem?t('unknownM'):t('unknownName'); }); }
+function fillMothers(){ const sel=document.getElementById('f_mother'),pf=document.getElementById('f_parent'); if(!sel||!pf) return; const p=byId[pf.value]; const sp=p?(p.spouses||[]):[]; const cur=sel.value||sel.dataset.cur||'';
+  sel.innerHTML=`<option value="">${esc(t('momUnknown'))}</option>`+sp.map(x=>`<option value="${esc(x.id)}">${esc(spName(x,p))}</option>`).join(''); sel.value=sp.some(x=>x.id===cur)?cur:(sp.length===1?sp[0].id:'');
+  const lb=document.getElementById('momLabel'); if(lb) lb.textContent=otherParentLabel(p); document.getElementById('momF').hidden=!sp.length; }
+function toggleDec(){const d=document.getElementById('f_dec');if(!d)return;document.getElementById('liveF').hidden=d.checked;document.getElementById('diedF').hidden=!d.checked;}
+function handlePhoto(file){
+  if(!file) return; const r=new FileReader();
+  r.onload=()=>openCropper(r.result); r.onerror=()=>toast(t('photoErr')); r.readAsDataURL(file);
+}
+/* ---- photo cropper: drag to move, pinch / slider to zoom ---- */
+const CR={};
+function openCropper(src){
+  const img=new Image(); img.crossOrigin='anonymous';
+  img.onload=()=>{
+    const ov=document.createElement('div'); ov.id='cropov'; ov.className='overlay';
+    ov.innerHTML=`<div class="cropbox"><h3>${esc(t('cropTitle'))}</h3><div class="cropwrap"><canvas id="cropcv" width="600" height="600"></canvas><div class="cropmask"></div></div>
+      <input type="range" id="cropzoom" min="1" max="5" step="0.01" value="1"><p class="muted sm">${esc(t('cropHint'))}</p>
+      <div class="formbtns"><button type="button" class="btn ghost" data-act="cropcancel">${esc(t('cancel'))}</button><button type="button" class="btn primary" data-act="cropok">✓ ${esc(t('useIt'))}</button></div></div>`;
+    document.body.appendChild(ov);
+    const cv=document.getElementById('cropcv'); Object.assign(CR,{img,cv,ctx:cv.getContext('2d'),V:600,base:Math.max(600/img.width,600/img.height),zoom:1,ox:0,oy:0,pts:new Map(),pinch:null});
+    cropDraw();
+    cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);CR.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});CR.pinch=null;});
+    cv.addEventListener('pointermove',e=>{ if(!CR.pts.has(e.pointerId)) return; const prev=CR.pts.get(e.pointerId),k=CR.V/cv.getBoundingClientRect().width;
+      CR.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(CR.pts.size===1){ CR.ox+=(e.clientX-prev.x)*k; CR.oy+=(e.clientY-prev.y)*k; }
+      else if(CR.pts.size===2){ const [a,b]=[...CR.pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y); if(CR.pinch){ CR.zoom=Math.min(5,Math.max(1,CR.zoom*d/CR.pinch)); document.getElementById('cropzoom').value=CR.zoom; } CR.pinch=d; }
+      cropDraw(); });
+    const up=e=>{CR.pts.delete(e.pointerId);CR.pinch=null;}; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+    cv.addEventListener('wheel',e=>{e.preventDefault();CR.zoom=Math.min(5,Math.max(1,CR.zoom*(e.deltaY<0?1.08:0.92)));document.getElementById('cropzoom').value=CR.zoom;cropDraw();},{passive:false});
+  };
+  img.onerror=()=>toast(t('photoErr')); img.src=src;
+}
+function cropClamp(){ const s=CR.base*CR.zoom,mx=Math.max(0,(CR.img.width*s-CR.V)/2),my=Math.max(0,(CR.img.height*s-CR.V)/2); CR.ox=Math.min(mx,Math.max(-mx,CR.ox)); CR.oy=Math.min(my,Math.max(-my,CR.oy)); }
+function cropDraw(ctx,V){ cropClamp(); ctx=ctx||CR.ctx; V=V||CR.V; const k=V/CR.V,s=CR.base*CR.zoom*k,w=CR.img.width*s,h=CR.img.height*s;
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,V,V); ctx.drawImage(CR.img,(V-w)/2+CR.ox*k,(V-h)/2+CR.oy*k,w,h); }
+function cropFinish(ok){ const ov=document.getElementById('cropov');
+  if(ok&&CR.img){ const c=document.createElement('canvas'); c.width=c.height=256; cropDraw(c.getContext('2d'),256);
+    try{ formPhoto=c.toDataURL('image/jpeg',.78); }catch(e){ toast(t('photoErr')); }
+    const u=document.getElementById('f_photo'); if(u) u.value=''; const pv=document.getElementById('photoPrev'); if(pv) pv.innerHTML=photoPrev(); const ab=document.getElementById('adjBtn'); if(ab) ab.hidden=false; }
+  if(ov) ov.remove(); }
+
+/* ---- searchable picker for long name lists ---- */
+const PK={};
+function enhancePickers(root){ if(!root) return; root.querySelectorAll('select[data-pick]').forEach(sel=>{
+  let b=sel.nextElementSibling; if(!b||!b.classList.contains('pickbtn')){ b=document.createElement('button'); b.type='button'; b.className='pickbtn'; b.dataset.pickfor=sel.id; sel.after(b); sel.classList.add('pkhidden'); }
+  const o=sel.options[sel.selectedIndex]; b.innerHTML=`<span>${esc(o?o.text:t('choose'))}</span><span class="pkarrow">🔍</span>`; }); }
+function pkTitle(sel,title){ if(title) return title; const f=sel.closest('.field'),l=f&&f.querySelector('label'); return l?l.textContent:t('choose'); }
+function openPicker(selId,title){ const sel=document.getElementById(selId); if(!sel) return; PK.sel=sel; PK.items=[...sel.options].map(o=>{const m=byId[o.value];return {v:o.value,txt:o.text,d:m?depth(m.id):0,q:(o.text+' '+(m&&m.nameEn||'')+' '+(m?locOf(m):'')).toLowerCase()};});
+  PK.sort=PK.sort||'alpha';
+  const ov=document.createElement('div'); ov.id='pickov'; ov.className='overlay';
+  ov.innerHTML=`<div class="pickbox"><div class="shead"><h2>${esc(pkTitle(sel,title))}</h2><button class="x" data-act="pkclose" aria-label="${esc(t('close'))}">×</button></div>
+    <div class="search sm">${ic('search')}<input id="pk_q" type="search" placeholder="${esc(t('searchName'))}" autocomplete="off"></div>
+    <div class="chips"><button class="chip" data-pksort="alpha">↕ ${esc(t('sortAlpha'))}</button><button class="chip" data-pksort="gen">↕ ${esc(t('sortGen'))}</button></div><div id="pk_list"></div></div>`;
+  document.body.appendChild(ov); pkDraw(); setTimeout(()=>{const q=document.getElementById('pk_q');if(q)q.focus();},60); }
+function pkDraw(){ const box=document.getElementById('pk_list'); if(!box) return; const q=(document.getElementById('pk_q').value||'').trim().toLowerCase();
+  document.querySelectorAll('[data-pksort]').forEach(b=>b.classList.toggle('on',b.dataset.pksort===PK.sort));
+  let it=PK.items.filter(x=>x.v?(!q||x.q.includes(q)):!q); const head=it.filter(x=>!x.v),rest=it.filter(x=>x.v);
+  rest.sort(PK.sort==='gen'?(a,b)=>a.d-b.d||a.txt.localeCompare(b.txt,'am'):(a,b)=>a.txt.localeCompare(b.txt,'am'));
+  box.innerHTML=head.concat(rest).map(x=>`<button type="button" class="pkrow${x.v===PK.sel.value?' on':''}" data-pkval="${esc(x.v)}">${byId[x.v]?avatar(byId[x.v],36):'<span style="width:36px"></span>'}<span>${esc(x.txt)}</span></button>`).join('')||`<div class="empty">${esc(t('noResults'))}</div>`; }
+function pkPick(v){ const sel=PK.sel; if(sel){ sel.value=v; sel.dispatchEvent(new Event('change',{bubbles:true})); enhancePickers(sel.parentNode); } const ov=document.getElementById('pickov'); if(ov) ov.remove(); }
+function treeSearch(){ let s=document.getElementById('__treesel'); if(!s){ s=document.createElement('select'); s.id='__treesel'; s.hidden=true; document.body.appendChild(s); }
+  s.innerHTML=data.members.map(m=>`<option value="${m.id}">${esc(fullName(m))}</option>`).join(''); s.value=''; s.dataset.tree='1'; openPicker('__treesel',t('findInTree')); }
+function saveMember(form,again){
+  if(!canEdit()){toast(t('adminOnly'));return;}
+  const g=id=>{const el=document.getElementById(id);return el?(el.value||'').trim():'';},id=form.dataset.id;
+  const rec={name:g('f_name'),nameEn:g('f_nameEn'),parentId:g('f_parent')||null,gender:g('f_gender')||'m',born:parseInt(g('f_born'),10)||null,bornCal:g('f_bcal')||'gc',deceased:document.getElementById('f_dec').checked,
+    died:parseInt(g('f_died'),10)||null,diedCal:g('f_dcal')||'gc',phone:g('f_phone'),bdate:g('f_bdate'),loc:g('f_loc'),locEn:g('f_locEn'),spouse:'',birthPlace:g('f_bplace'),story:g('f_story'),motherId:g('f_mother')||null,
+    spouses:[...document.querySelectorAll('#spList .sprow')].map(r=>({id:r.dataset.sid,name:r.querySelector('.sp_name').value.trim(),rel:r.querySelector('.sp_rel').value})),photo:formPhoto};
+  if(!rec.name&&!rec.nameEn){toast(t('nameReq'));return;}
+  if(rec.deceased){rec.phone='';rec.bdate='';}else rec.died=null;
+  let op;
+  if(id){ if(rec.parentId&&isDescendant(rec.parentId,id)){toast(t('cycleErr'));return;} op={op:'upsert',m:Object.assign({},byId[id],rec,{updated:Date.now()})}; }
+  else op={op:'upsert',m:Object.assign({id:uid('p'),created:Date.now()},rec)};
+  if(!commitOps([op],id?'logEdit':'logAdd',rec.name||rec.nameEn)) return;
+  closeSheet(); render();
+  if(again&&!id) setTimeout(()=>openForm(null,rec.parentId,{motherId:rec.motherId}),250);
+}
+function deleteMember(id){
+  if(!canEdit()){toast(t('adminOnly'));return;}
+  if(kids(id).length){toast(t('hasChildren'));return;}
+  if(!confirm(t('confirmDel'))) return;
+  const m=byId[id]; if(!commitOps([{op:'delete',id}],'logDel',m?m.name:'',t('deleted'))) return;
+  if(isAdmin()){ if(ui.screen==='profile') goBack(); else render(); }
+}
+function applyOps(members,ops){ let arr=members.slice();
+  ops.forEach(o=>{ if(o.op==='upsert'){ const i=arr.findIndex(x=>x.id===o.m.id); if(i>=0) arr[i]=Object.assign({},arr[i],o.m); else arr.push(Object.assign({},o.m)); }
+    else if(o.op==='delete') arr=arr.filter(x=>x.id!==o.id);
+    else if(o.op==='order') o.ids.forEach((id,k)=>{ const i=arr.findIndex(y=>y.id===id); if(i>=0) arr[i]=Object.assign({},arr[i],{order:k}); }); });
+  return arr; }
+function commitOps(ops,logKey,logName,okMsg){
+  if(isAdmin()){ data.members=applyOps(data.members,ops); addLog(logKey,logName); DB.save(data); index(); toast(okMsg||t('saved')); return true; }
+  if(isEditor()&&fs){ const cl=x=>JSON.parse(JSON.stringify(x));
+    const p={id:uid('pr'),by:fb.uid,byMember:fb.user.memberId,at:Date.now(),ops:cl(ops),before:ops.map(o=>{const k=o.op==='upsert'?o.m.id:o.id;return k&&byId[k]?cl(byId[k]):null;})};
+    fs.collection('proposals').doc(p.id).set(p).then(()=>toast(t('submitted'))).catch(()=>toast(t('syncErr'))); return true; }
+  toast(t('adminOnly')); return false; }
+
+/* ---- bulk children, reorder ---- */
+const splitNames=txt=>String(txt||'').split(/[\n,፣،;፤]+/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean);
+function openBulk(pid){ if(!canEdit()){toast(t('adminOnly'));return;} const p=byId[pid]; if(!p) return; const sp=p.spouses||[];
+  openSheet(t('bulkAdd'),`<div class="muted sm" style="margin:-4px 0 10px">${esc(fullName(p))}</div>
+   ${sp.length?`<div class="field"><label>${esc(otherParentLabel(p))}</label><select id="bk_mom"><option value="">${esc(t('momUnknown'))}</option>${sp.map(x=>`<option value="${esc(x.id)}"${sp.length===1?' selected':''}>${esc(spName(x,p))}</option>`).join('')}</select></div>`:''}
+   <div class="field"><label for="bk_names">${esc(t('children'))}</label><div class="vwrap"><textarea id="bk_names" style="min-height:150px" placeholder="አሰፋ፣ ብርሃነ፣ ገብረስላሴ…"></textarea><button type="button" class="micbtn" data-voice="bk_names" data-mode="lines" aria-label="voice">🎤</button></div><div class="hint2" style="margin-top:6px">${esc(t('bulkHint'))}</div></div>
+   <label class="check"><input type="checkbox" id="bk_dec"> ${esc(t('isDeceased'))}</label>
+   <button type="button" class="btn primary block" data-act="bulknext">${esc(t('bulkNext'))} ›</button>
+   <div id="bk_prev" data-p="${esc(pid)}"></div>`); }
+function bulkPreview(){ const names=splitNames(document.getElementById('bk_names').value),box=document.getElementById('bk_prev'); if(!names.length){toast(t('nameReq'));return;}
+  box.innerHTML=`<p class="muted sm" style="margin:14px 0 8px">${esc(t('tapGender'))}</p>${names.map((n,i)=>`<div class="bkrow"><span class="muted">${i+1}.</span><input class="bk_n" value="${esc(n)}"><button type="button" class="gbtn" data-gtog="1" data-g="m">♂</button><button type="button" class="iconbtn del" data-act="bkrm" aria-label="remove">${ic('trash')}</button></div>`).join('')}
+   <button type="button" class="btn green block" data-act="bulksave" style="margin-top:10px">${esc(t('bulkSave',names.length))}</button>`;
+  box.scrollIntoView({behavior:'smooth',block:'start'}); }
+function bulkSave(){ const box=document.getElementById('bk_prev'),pid=box.dataset.p,p=byId[pid]; if(!p) return;
+  const mom=(document.getElementById('bk_mom')||{}).value||null,dec=document.getElementById('bk_dec').checked;
+  const rows=[...box.querySelectorAll('.bkrow')].map(r=>({name:r.querySelector('.bk_n').value.trim(),gender:r.querySelector('.gbtn').dataset.g})).filter(r=>r.name);
+  if(!rows.length){toast(t('nameReq'));return;}
+  const ops=rows.map((r,k)=>({op:'upsert',m:{id:uid('p')+k,parentId:pid,motherId:mom,name:r.name,nameEn:'',gender:r.gender,deceased:dec,born:null,died:null,phone:'',loc:'',locEn:'',birthPlace:'',spouses:[],story:'',bdate:'',photo:'',created:Date.now()}}));
+  if(!commitOps(ops,'logAdd',rows.length+' × '+dn(p),t('bulkSaved',rows.length))) return; closeSheet(); render(); }
+function openReorder(pid){ ui.ord=kids(pid).map(k=>k.id); ui.ordP=pid; drawReorder(); }
+function drawReorder(){ const L=ui.ord.length; openSheet(t('reorder'),`${ui.ord.map((id,i)=>`<div class="arow">${avatar(byId[id],36)}<div class="ai"><b>${i+1}. ${esc(dn(byId[id]))}</b></div><button type="button" class="iconbtn" data-ordmv="${i}" data-dir="-1"${i?'':' disabled'}>↑</button><button type="button" class="iconbtn" data-ordmv="${i}" data-dir="1"${i<L-1?'':' disabled'}>↓</button></div>`).join('')}
+  <button type="button" class="btn primary block" data-act="ordsave" style="margin-top:12px">${esc(t('save'))}</button>`); }
+
+/* ---- voice typing (free, uses the phone's speech service) ---- */
+let vrec=null;
+function startVoice(id,btn,mode){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){toast(t('voiceNA'));return;}
+  if(vrec){ try{vrec.stop();}catch(e){} vrec=null; return; }
+  const el=document.getElementById(id); if(!el) return;
+  const r=new SR(); r.lang=lang==='en'?'en-US':'am-ET'; r.interimResults=false; r.continuous=mode!=='one'; r.maxAlternatives=1;
+  r.onresult=e=>{ for(let i=e.resultIndex;i<e.results.length;i++){ if(!e.results[i].isFinal) continue; const tx=e.results[i][0].transcript.trim(); if(!tx) continue;
+      const cur=el.value.replace(/\s+$/,''); el.value=mode==='lines'?(cur?cur+'\n':'')+tx:(cur?cur+' ':'')+tx; el.dispatchEvent(new Event('input',{bubbles:true})); } };
+  r.onerror=e=>{ if(e.error==='not-allowed'||e.error==='service-not-allowed') toast(t('micDenied')); else if(e.error==='language-not-supported'||e.error==='network') toast(t('voiceNA')); };
+  r.onend=()=>{ if(btn) btn.classList.remove('on'); vrec=null; };
+  try{ r.start(); vrec=r; if(btn) btn.classList.add('on'); toast(mode==='lines'?t('voiceHint'):t('listening')); }catch(e){ toast(t('voiceNA')); }
+}
+
+/* =========================================================
+   10. EVENTS
+   ========================================================= */
+document.addEventListener('click',e=>{
+  const el=e.target; if(el.closest('a[href]')) return;
+  let x;
+  if(el===$('#sheetbg')||el.closest('[data-close]')){closeSheet();return;}
+  if((x=el.closest('[data-back]'))){goBack();return;}
+  if((x=el.closest('[data-mom]'))){ui.mom=x.dataset.mom;render();return;}
+  if((x=el.closest('[data-pickfor]'))){openPicker(x.dataset.pickfor);return;}
+  if((x=el.closest('[data-pkval]'))){const v=x.dataset.pkval;if(PK.sel&&PK.sel.id==='__treesel'){const ov=document.getElementById('pickov');if(ov)ov.remove();const m=byId[v];if(m){ui.mode='branch';go('tree',kids(m.id).length?m.id:(m.parentId||m.id));}}else pkPick(v);return;}
+  if((x=el.closest('[data-pksort]'))){PK.sort=x.dataset.pksort;pkDraw();return;}
+  if((x=el.closest('[data-voice]'))){startVoice(x.dataset.voice,x,x.dataset.mode);return;}
+  if((x=el.closest('[data-bulk]'))){openBulk(x.dataset.bulk);return;}
+  if((x=el.closest('[data-reorder]'))){openReorder(x.dataset.reorder);return;}
+  if((x=el.closest('[data-gtog]'))){const f=x.dataset.g==='m';x.dataset.g=f?'f':'m';x.textContent=f?'♀':'♂';x.classList.toggle('f',f);return;}
+  if((x=el.closest('[data-ordmv]'))){const i=+x.dataset.ordmv,j=i+(+x.dataset.dir);[ui.ord[i],ui.ord[j]]=[ui.ord[j],ui.ord[i]];drawReorder();return;}
+  if((x=el.closest('[data-reqok]'))){fbApprove(x.dataset.reqok);return;}
+  if((x=el.closest('[data-reqno]'))){if(isAdmin()&&fs&&confirm(t('reject')+'?'))fs.doc('requests/'+x.dataset.reqno).delete().catch(()=>toast(t('syncErr')));return;}
+  if((x=el.closest('[data-propok]'))){fbAcceptProp(x.dataset.propok);return;}
+  if((x=el.closest('[data-propno]'))){if(isAdmin()&&fs&&confirm(t('reject')+'?'))fs.doc('proposals/'+x.dataset.propno).delete().catch(()=>toast(t('syncErr')));return;}
+  if((x=el.closest('[data-role]'))){if(isAdmin()&&fs)fs.doc('users/'+x.dataset.uid).update({role:x.dataset.role}).catch(()=>toast(t('syncErr')));return;}
+  if((x=el.closest('[data-room]'))){go('room',x.dataset.room);return;}
+  if((x=el.closest('[data-showinv]'))){const v=fb.invites.find(i=>i.code===x.dataset.showinv);if(v)showInvite(v.code,v.memberId);return;}
+  if((x=el.closest('[data-rminv]'))){if(isAdmin()&&fs&&confirm(t('confirmRmInv')))fs.doc('invites/'+x.dataset.rminv).delete().catch(()=>toast(t('syncErr')));return;}
+  if((x=el.closest('[data-revoke]'))){if(isAdmin()&&fs&&x.dataset.revoke!==fb.uid&&confirm(t('confirmRevoke')))fs.doc('users/'+x.dataset.revoke).delete().catch(()=>toast(t('syncErr')));return;}
+  if((x=el.closest('[data-copy]'))){const txt=x.dataset.copy;(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(t('copied'))).catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(t('copied'));}catch(e){}ta.remove();});return;}
+  if((x=el.closest('[data-dm]'))){openDM(x.dataset.dm);return;}
+  if((x=el.closest('[data-play]'))){togglePlay(x.dataset.play);return;}
+  if((x=el.closest('[data-view]'))){const m=chat.msgs.find(v=>v.id===x.dataset.view);if(m)openSheet(t('photo'),`<img src="${esc(m.media)}" alt="" style="width:100%;border-radius:16px;display:block">${canDelMsg(m)?`<button class="btn danger block" style="margin-top:12px" data-delmsg="${esc(m.id)}">${ic('trash')} ${esc(t('delete'))}</button>`:''}`);return;}
+  if((x=el.closest('[data-delmsg]'))){if(confirm(t('confirmDelMsg'))){deleteMsg(x.dataset.delmsg);closeSheet();}return;}
+  if((x=el.closest('[data-nav]'))){ui.mode=ui.mode||'branch';go(x.dataset.nav,null);return;}
+  if((x=el.closest('[data-drill]'))){go('tree',x.dataset.drill);return;}
+  if((x=el.closest('[data-open]'))){go('profile',x.dataset.open);return;}
+  if((x=el.closest('[data-go]'))){go(x.dataset.go,x.dataset.p||null);return;}
+  if((x=el.closest('[data-mode]'))){ui.mode=x.dataset.mode;render();return;}
+  if((x=el.closest('[data-ocol]'))){const id=x.dataset.ocol;ui.ocol.has(id)?ui.ocol.delete(id):ui.ocol.add(id);render();return;}
+  if((x=el.closest('[data-mf]'))){ui.mf=x.dataset.mf;render();return;}
+  if((x=el.closest('[data-msort]'))){ui.msort=x.dataset.msort;render();return;}
+  if((x=el.closest('[data-evf]'))){ui.evf=x.dataset.evf;render();return;}
+  if((x=el.closest('[data-exp]'))){const id=x.dataset.exp;ui.exp.has(id)?ui.exp.delete(id):ui.exp.add(id);render();return;}
+  if((x=el.closest('[data-notify]'))){x.disabled=true;notifyAll(x.dataset.notify);return;}
+  if((x=el.closest('[data-delev]'))){const ev=data.events.find(v=>v.id===x.dataset.delev);const can=isAdmin()||(FB_MODE&&me()&&ev&&ev.byMember===me().id);
+    if(ev&&can&&confirm(t('confirmDelEv'))){ if(FB_MODE&&fs) fs.collection('events').doc(ev.id).delete().catch(()=>toast(t('syncErr'))); data.events=data.events.filter(v=>v.id!==ev.id); if(!FB_MODE) DB.save(data); render(); toast(t('deleted')); }return;}
+  if((x=el.closest('[data-rel]'))){ui.relA=x.dataset.rel;go('rel');return;}
+  if((x=el.closest('[data-edit]'))){openForm(byId[x.dataset.edit]);return;}
+  if((x=el.closest('[data-addchild]'))){openForm(null,x.dataset.addchild);return;}
+  if((x=el.closest('[data-del]'))){deleteMember(x.dataset.del);return;}
+  if((x=el.closest('[data-cal]'))){ui.calMode=x.dataset.cal;ui.calY=0;render();return;}
+  if((x=el.closest('[data-calnav]'))){const s=+x.dataset.calnav,max=ui.calMode==='eth'?13:12;ui.calM+=s;if(ui.calM<1){ui.calM=max;ui.calY--;}if(ui.calM>max){ui.calM=1;ui.calY++;}render();return;}
+  if((x=el.closest('[data-day]'))){ui.calSel=x.dataset.day;render();return;}
+  if((x=el.closest('[data-setlang]'))){setLang(x.dataset.setlang);return;}
+  if((x=el.closest('[data-rmadmin]'))){const me=isAdmin();if(me&&x.dataset.rmadmin!==me.u&&confirm(t('confirmRmAdmin'))){data.admins=data.admins.filter(a=>a.u!==x.dataset.rmadmin);DB.save(data);render();toast(t('deleted'));}return;}
+  if((x=el.closest('[data-act]'))){
+    const act=x.dataset.act;
+    if(act==='retry') location.reload();
+    else if(act==='pkclose'){ const ov=document.getElementById('pickov'); if(ov) ov.remove(); }
+    else if(act==='treesearch') treeSearch();
+    else if(act==='cropok') cropFinish(true);
+    else if(act==='cropcancel') cropFinish(false);
+    else if(act==='adjphoto'){ if(formPhoto) openCropper(formPhoto); }
+    else if(act==='post') openPost();
+    else if(act==='csend'){ const ta=document.getElementById('c_text'),v=ta.value.trim(); if(v){ sendMsg({type:'text',text:v}); ta.value=''; ta.style.height=''; x.innerHTML=ic('mic'); ta.focus(); } else startRec(); }
+    else if(act==='rsend') stopRec(false);
+    else if(act==='rcancel') stopRec(true);
+    else if(act==='newchat') openNewChat();
+    else if(act==='addsp'){ document.getElementById('spList').insertAdjacentHTML('beforeend',spRow()); updFormLabels(); }
+    else if(act==='rmsp') x.closest('.sprow').remove();
+    else if(act==='bulknext') bulkPreview();
+    else if(act==='bulksave') bulkSave();
+    else if(act==='bkrm'){ x.closest('.bkrow').remove(); const n=document.querySelectorAll('#bk_prev .bkrow').length,b=document.querySelector('[data-act=bulksave]'); if(b) b.textContent=t('bulkSave',n); }
+    else if(act==='ordsave'){ const p=byId[ui.ordP]; if(commitOps([{op:'order',parent:ui.ordP,ids:ui.ord.slice()}],'logEdit',p?dn(p):'')){ closeSheet(); render(); } }
+    else if(act==='reqform'){ fb.status='request'; render(); }
+    else if(act==='gateverify'){ fb.status='verify'; render(); }
+    else if(act==='cancelreq'){ if(fs&&fb.uid) fs.doc('requests/'+fb.uid).delete().catch(()=>{}); fbStopReq(); fb.status='verify'; render(); }
+    else if(act==='leave'){ ls.set('familyTree.me',''); render(); }
+    else if(act==='swap'){[ui.relA,ui.relB]=[ui.relB,ui.relA];render();}
+    else if(act==='add') openForm(null);
+    else if(act==='logout'){ss.set('admin',null);render();}
+    else if(act==='demofill'){$('#lu').value='admin1';$('#lp').value='family123';doLogin();}
+    else if(act==='rmphoto'){formPhoto='';const ab=document.getElementById('adjBtn');if(ab)ab.hidden=true;const u=document.getElementById('f_photo');if(u)u.value='';document.getElementById('photoPrev').innerHTML=photoPrev();}
+    else if(act==='export') exportData();
+    else if(act==='reset'){if(confirm(t('confirmReset'))){const ad=data.admins;data=sampleData();data.admins=ad;DB.save(data);render();toast(t('saved'));}}
+    else if(act==='install'&&deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;render();});}
+  }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&sheetOpen) closeSheet(); if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-open][tabindex]')) go('profile',e.target.dataset.open); });
+document.addEventListener('input',e=>{ const id=e.target.id;
+  if(id==='mq'){ui.mq=e.target.value;renderMemberList();}
+  else if(id==='cropzoom'){ CR.zoom=+e.target.value; cropDraw(); }
+  else if(id==='dmq'){const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#sheet .mrow[data-q]').forEach(r=>r.hidden=!!q&&!r.dataset.q.includes(q));}
+  else if(id==='pk_q'){pkDraw();}
+  else if(id==='c_text'){const ta=e.target;ta.style.height='auto';ta.style.height=Math.min(120,ta.scrollHeight)+'px';const b=document.getElementById('c_send');if(b)b.innerHTML=ic(ta.value.trim()?'send':'mic');}
+  else if(id==='f_photo'){formPhoto=e.target.value.trim();document.getElementById('photoPrev').innerHTML=photoPrev();} });
+document.addEventListener('change',e=>{ const el=e.target,id=el.id;
+  if(el.matches('[data-lang]')) setLang(el.value);
+  else if(id==='relA'||id==='relB'){ui[id]=el.value;document.getElementById('relOut').innerHTML=relResult();}
+  else if(id==='f_dec') toggleDec();
+  else if(id==='cropzoom'){ CR.zoom=+el.value; cropDraw(); }
+  else if(id==='f_parent') fillMothers();
+  else if(id==='f_gender') updFormLabels();
+  else if(id==='f_file'){handlePhoto(el.files[0]);el.value='';}
+  else if(id==='c_photo'){sendPhoto(el.files[0]);el.value='';}
+  else if(id==='importFile'){importData(el.files[0]);el.value='';} });
+document.addEventListener('submit',e=>{ e.preventDefault(); const f=e.target;
+  if(f.id==='evForm'){
+    const g=k=>(document.getElementById(k).value||'').trim();
+    const ev={id:uid('e'),type:g('ev_type'),title:g('ev_title'),date:g('ev_date'),time:g('ev_time'),loc:g('ev_loc'),by:g('ev_by'),phone:g('ev_phone'),msg:g('ev_msg'),created:Date.now(),notified:null};
+    if(!ev.title||!ev.date||!ev.by||!ev.msg){toast(t('fillReq'));return;}
+    if(FB_MODE){ const m=me(); if(!m||!fs) return; ev.byMember=m.id; fs.collection('events').doc(ev.id).set(JSON.parse(JSON.stringify(ev))).catch(()=>toast(t('syncErr'))); data.events.push(ev); }
+    else { data.events.push(ev); ls.set('familyTree.poster',ev.by); if(isAdmin()) addLog('logAnn',ev.title); DB.save(data); }
+    ui.exp.add(ev.id); ui.evf='all'; closeSheet(); toast(t('posted'));
+    if(ui.screen!=='ann'){ setTimeout(()=>go('ann'),60); } else render();
+  }
+  else if(f.id==='loginForm') doLogin();
+  else if(f.id==='verifyForm') fbRedeem($('#ver_code').value);
+  else if(f.id==='reqForm') fbSendReq();
+  else if(f.id==='setupForm'){ const id=$('#su_who').value; if(!id){toast(t('fillAll'));return;} fbSetup(id); }
+  else if(f.id==='inviteForm'){ const id=$('#inv_who').value; if(!id){toast(t('fillAll'));return;} fbMakeCode(id); }
+  else if(f.id==='joinForm'){ const id=$('#j_who').value,pin=$('#j_pin').value.trim(),er=$('#joinErr');
+    if(!id){er.textContent=t('fillAll');return;} if(!/^\d{4}$/.test(pin)){er.textContent=t('pinFormat');return;}
+    const h=pwHash('pin:'+id,pin);
+    if(data.accounts[id]){ if(data.accounts[id]!==h){er.textContent=t('badPin');return;} }
+    else { data.accounts[id]=h; DB.save(data); toast(t('pinSet')); }
+    ls.set('familyTree.me',id); render(); }
+  else if(f.id==='memberForm') saveMember(f,!!(e.submitter&&e.submitter.dataset.again));
+  else if(f.id==='addAdminForm'){ if(!isAdmin()) return; const name=$('#na_name').value.trim(),u=$('#na_user').value.trim().toLowerCase(),p=$('#na_pass').value;
+    if(!name||!u||!p){toast(t('fillAll'));return;} if(data.admins.length>=4){toast(t('maxAdmins'));return;} if(data.admins.some(a=>a.u===u)){toast(t('userExists'));return;} if(p.length<6){toast(t('passShort'));return;}
+    data.admins.push({u,name,h:pwHash(u,p)}); DB.save(data); render(); toast(t('saved')); }
+  else if(f.id==='passForm'){ const me=isAdmin(); if(!me) return; const p=$('#np').value; if(p.length<6){toast(t('passShort'));return;} me.h=pwHash(me.u,p); DB.save(data); $('#np').value=''; toast(t('saved')); } });
+
+function setLang(l){ if(!I18N[l]) return; lang=l; ls.set('familyTree.lang',l); render(); }
+function doLogin(){ const u=($('#lu').value||'').trim().toLowerCase(),p=$('#lp').value||''; const a=data.admins.find(x=>x.u===u&&x.h===pwHash(u,p)); if(!a){$('#loginErr').textContent=t('badLogin');return;} ss.set('admin',a.u); render(); toast(t('welcome',a.name)); }
+function exportData(){ try{ const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='family-tree-backup-'+todayIso()+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}catch(e){toast(t('storageErr'));} }
+function importData(file){ if(!file) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d||!Array.isArray(d.members)) throw 0; d.events=Array.isArray(d.events)?d.events:[]; d.log=Array.isArray(d.log)?d.log:[]; d.admins=(Array.isArray(d.admins)&&d.admins.length)?d.admins:data.admins; data=d; DB.save(data); render(); toast(t('importOk')); }catch(e){toast(t('importBad'));} }; r.readAsText(file); }
+
+let rz; window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(ui.screen==='tree'&&ui.mode==='branch')drawBranches();},120);});
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{if(ui.screen==='tree')drawBranches();});
+
+/* =========================================================
+   11. BOOT
+   ========================================================= */
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(ui.screen==='more')render();});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const iconURL='data:image/svg+xml,'+encodeURIComponent(APP_ICON); $('#favicon').href=iconURL; $('#touchicon').href=iconURL;
+try{history.replaceState({s:'home',p:null},'');}catch(e){}
+render();
+const sp=$('#splash');
+if(ss.get('splashSeen')){ sp.remove(); }
+else{
+  sp.innerHTML=`${LOGO('s')}<h1>${esc(t('appTitle'))}</h1><div class="sub">${esc(t('subtitle'))}</div><div class="tag">${esc(t('tagline'))}</div>
+   <svg class="wave" viewBox="0 0 400 150" preserveAspectRatio="none"><path d="M0 70 C100 30 220 110 400 50 L400 150 L0 150Z" fill="#22a447"/><path d="M0 92 C110 55 230 130 400 75 L400 150 L0 150Z" fill="#f5c400"/><path d="M0 114 C120 82 240 148 400 100 L400 150 L0 150Z" fill="#e53935"/></svg>
+   <div class="load">${esc(t('loading'))}<i></i></div>`;
+  ss.set('splashSeen','1'); setTimeout(()=>{sp.classList.add('gone');setTimeout(()=>sp.remove(),600);},1500);
+}
+initFirebase();
+window.LineageApp={DB,get data(){return data;},setData(d){if(d&&Array.isArray(d.members)){data=d;render();}},render};
+})();
+</script>
+
+<!-- ===================== የማዋቀሪያ ማስታወሻዎች (አይሠሩም፣ ለማንበብ ብቻ) ===================== -->
+<script type="text/plain" id="setup-notes">
+ሀ) የአንድሮይድ መተግበሪያ (ኤፒኬ) መሥራት — በፒደብሊውኤ ቢልደር
+1. በጊትሀብ ነፃ ማከማቻ ይክፈቱ። ይህን ፋይል index.html ብለው ሰይመው ይጫኑ፤ manifest.json እና sw.js ፋይሎችንም ይጨምሩ።
+2. Settings > Pages ውስጥ ከ"main" ቅርንጫፍ ያትሙ። https://YOURNAME.github.io/REPO/ የሚል አድራሻ ያገኛሉ።
+3. https://www.pwabuilder.com ይክፈቱ፣ አድራሻውን ያስገቡ፣ Package for stores > Android > Download ይጫኑ።
+4. ምልክቶች፦ 192x192 እና 512x512 ምስሎች ያዘጋጁ (የፒደብሊውኤ ቢልደር የምስል አዘጋጅ ሊሠራቸው ይችላል)።
+
+manifest.json
+{"name":"የቤተሰብ ሐረግ","short_name":"ሐረግ","lang":"am","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#eef4ff","theme_color":"#1d4ed8",
+ "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+
+sw.js
+const C='family-tree-v2';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json'])));self.skipWaiting();});
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).then(r=>{const k=r.clone();caches.open(C).then(c=>c.put(e.request,k));return r;}).catch(()=>caches.match(e.request)));});
+
+ለ) ፋየርቤዝ (የማረጋገጫ ኮድ፣ አንድ አስተዳዳሪ፣ የጋራ ሐረግ፣ ውይይት)
+1. console.firebase.google.com > Add project > ስም ይስጡ > ይፍጠሩ።
+2. የድር ምልክቱን (</>) ይጫኑ > Register app > የሚታየውን firebaseConfig ይቅዱ።
+3. Build > Authentication > Get started > Sign-in method > Anonymous > Enable > Save።
+4. Build > Firestore Database > Create database > ቦታ ይምረጡ > production mode > Create።
+5. Firestore > Rules ውስጥ ያለውን ሁሉ አጥፍተው የሚከተለውን ይለጥፉና Publish ይጫኑ፦
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function cfgExists() { return exists(/databases/$(db)/documents/config/main); }
+    function isAdmin() { return signedIn() && cfgExists() && get(/databases/$(db)/documents/config/main).data.adminUid == request.auth.uid; }
+    function verified() { return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)); }
+    function myMember() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data.memberId; }
+    function inv(c) { return get(/databases/$(db)/documents/invites/$(c)).data; }
+
+    match /config/main {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.adminUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+    match /family/main {
+      allow read: if verified() || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list, delete: if isAdmin();
+      allow create: if signedIn() && request.auth.uid == uid && (isAdmin() ||
+        (exists(/databases/$(db)/documents/invites/$(request.resource.data.code)) &&
+         inv(request.resource.data.code).usedBy == request.auth.uid &&
+         inv(request.resource.data.code).memberId == request.resource.data.memberId));
+      allow update: if false;
+    }
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list, create, delete: if isAdmin();
+      allow update: if signedIn() && resource.data.used == false && request.resource.data.used == true
+        && request.resource.data.usedBy == request.auth.uid && request.resource.data.memberId == resource.data.memberId;
+    }
+    match /events/{id} {
+      allow read: if verified();
+      allow create: if verified() && request.resource.data.byMember == myMember();
+      allow delete: if isAdmin() || (verified() && resource.data.byMember == myMember());
+      allow update: if false;
+    }
+    match /familyMsgs/{id} {
+      allow read: if verified();
+      allow create: if verified() && request.resource.data.from == myMember();
+      allow delete: if isAdmin() || (verified() && resource.data.from == myMember());
+      allow update: if false;
+    }
+    match /dms/{id} {
+      allow read: if verified() && myMember() in resource.data.participants;
+      allow create: if verified() && request.resource.data.from == myMember() && myMember() in request.resource.data.participants;
+      allow delete: if verified() && resource.data.from == myMember();
+      allow update: if false;
+    }
+  }
+}
+
+6. በዚህ ፋይል መጀመሪያ "const FIREBASE_CONFIG = null;" የሚለውን null በቀዱት መረጃ ይተኩ፤ ፋይሉን ወደ ጊትሀብ ይጫኑ።
+7. መተግበሪያውን **መጀመሪያ እርስዎ** ይክፈቱ፤ "የመጀመሪያ ዝግጅት" ገጽ ላይ ስምዎን መርጠው አስተዳዳሪ ይሁኑ። ከዚያ በፊት ሌላ ሰው እንዳይከፍተው ይጠንቀቁ።
+8. አስተዳዳሪው ስልኩን ቢቀይር ወይም መተግበሪያውን ቢያጠፋ፦ በፋየርቤዝ መቆጣጠሪያ Firestore > config > main ውስጥ adminUid የሚለውን በአዲሱ ስልክ መለያ ቁጥር ይተኩ (Authentication > Users ውስጥ ይገኛል)።
+</script>
+</body>
+</html>
